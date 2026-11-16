@@ -2,6 +2,9 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { track } from "@/lib/track";
+import { COOLDOWN_MESSAGE, guardSubmission, markSubmitted } from "@/lib/form-guard";
 import { CONTACT } from "@/lib/site";
 import { deliver, sendSubmissionEmail } from "@/lib/emailjs";
 import { JNIcon, type IconName } from "./icons/JNIcon";
@@ -95,6 +98,7 @@ function Field({
         type={type}
         required={required}
         autoComplete={autoComplete}
+        maxLength={type === "tel" ? 20 : 200}
         placeholder=" "
         onInput={onInput}
         className="peer block w-full rounded-2xl border border-ink/12 bg-white pb-2.5 pl-12 pr-4 pt-6 text-[16px] text-ink outline-none transition-[border-color,box-shadow] duration-300 focus:border-green focus:shadow-[0_0_0_4px_rgba(14,149,106,0.12)] md:text-[15px]"
@@ -116,14 +120,24 @@ const Step = ({ n, children }: { n: string; children: React.ReactNode }) => (
   </p>
 );
 
+/** Optional qualifiers shown only for employers — help us size and prioritise the requirement. */
+const HIRING_NEEDS = ["Permanent hire", "Contract staffing", "Bulk / volume hiring", "Payroll & compliance only", "Not sure yet"];
+const URGENCY = ["Within a week", "In 2–4 weeks", "In 1–3 months", "Just exploring"];
+
 export function ContactForm({ action, types }: ContactFormProps) {
+  const sp = useSearchParams();
   const [submitted, setSubmitted] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [kind, setKind] = useState<string>("");
+  // "/contact?type=partnership" (or employer / candidate) pre-selects the inquiry type.
+  const [kind, setKind] = useState<string>(() => {
+    const t = sp.get("type") ?? "";
+    return types.some((x) => x.value === t) ? t : "";
+  });
   const [message, setMessage] = useState("");
   const [done, setDone] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
+  const startedAt = useRef(0);
   const msgRef = useRef<HTMLTextAreaElement>(null);
 
   const meta = KIND[kind] ?? KIND.employer;
@@ -163,6 +177,9 @@ export function ContactForm({ action, types }: ContactFormProps) {
       setSubmitted(true); // honeypot filled → bot; pretend it worked
       return;
     }
+    const guard = guardSubmission(startedAt.current || Date.now());
+    if (guard === "too-fast") return setSubmitted(true); // bot-speed submit: drop silently
+    if (guard === "cooldown") return setError(COOLDOWN_MESSAGE);
     const v = (k: string) => String(formData.get(k) ?? "");
     setPending(true);
     try {
@@ -178,6 +195,8 @@ export function ContactForm({ action, types }: ContactFormProps) {
               Email: v("email"),
               Phone: v("phone"),
               Company: v("company"),
+              "Hiring need": v("hiringNeed"),
+              "Needed by": v("urgency"),
               Message: v("message"),
               Consent: consentRecord(),
             },
@@ -185,6 +204,10 @@ export function ContactForm({ action, types }: ContactFormProps) {
         () => action(formData)
       );
       setSubmitted(true);
+      markSubmitted();
+      const formName = kind === "employer" ? "employer_form" : "contact_form";
+      track(`${formName}_submit`, { inquiry_type: kind || "unknown" });
+      track("generate_lead", { form: formName, inquiry_type: kind || "unknown" });
     } catch (err) {
       console.error(err);
       setError("Something went wrong. Please try again.");
@@ -211,7 +234,7 @@ export function ContactForm({ action, types }: ContactFormProps) {
   const pct = (done / 4) * 100;
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} onInput={() => measure()}>
+    <form ref={formRef} onSubmit={onSubmit} onInput={() => measure()} data-track-form="contact_form" onFocus={() => (startedAt.current ||= Date.now())}>
       {/* Honeypot: hidden from people; bots that fill it are dropped silently */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
       {/* Progress */}
@@ -253,6 +276,7 @@ export function ContactForm({ action, types }: ContactFormProps) {
                   onChange={() => {
                     setKind(t.value);
                     measure(t.value);
+                    if (t.value === "employer") track("employer_form_start", {});
                   }}
                 />
                 <span className={`grid h-10 w-10 place-items-center rounded-full ${on ? "bg-white/20" : "bg-green/10"}`}>
@@ -282,6 +306,30 @@ export function ContactForm({ action, types }: ContactFormProps) {
           <Field id="contact-phone" name="phone" type="tel" autoComplete="tel" icon={ICONS.phone} label="Phone (optional)" />
           <Field id="contact-company" name="company" autoComplete="organization" icon={ICONS.building} label={`${meta.company} (optional)`} />
         </div>
+        {kind === "employer" && (
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {[
+              { id: "contact-need", name: "hiringNeed", label: "Hiring need (optional)", options: HIRING_NEEDS },
+              { id: "contact-urgency", name: "urgency", label: "Needed by (optional)", options: URGENCY },
+            ].map((f) => (
+              <div key={f.id} className="relative">
+                <label htmlFor={f.id} className="sr-only">{f.label}</label>
+                <select
+                  id={f.id}
+                  name={f.name}
+                  defaultValue=""
+                  className="block w-full cursor-pointer appearance-none rounded-2xl border border-ink/12 bg-white px-4 py-4 pr-10 text-[16px] text-ink outline-none transition-[border-color,box-shadow] duration-300 focus:border-green focus:shadow-[0_0_0_4px_rgba(14,149,106,0.12)] md:text-[15px]"
+                >
+                  <option value="">{f.label}</option>
+                  {f.options.map((o) => (
+                    <option key={o}>{o}</option>
+                  ))}
+                </select>
+                <svg viewBox="0 0 12 12" className="pointer-events-none absolute right-4 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink/60" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><path d="M2.5 4.5 6 8l3.5-3.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* 03 — message */}

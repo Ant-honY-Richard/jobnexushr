@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { deliver, sendSubmissionEmail } from "@/lib/emailjs";
 import { ConsentCheckbox, consentRecord } from "./ConsentCheckbox";
+import { track } from "@/lib/track";
+import { COOLDOWN_MESSAGE, guardSubmission, markSubmitted } from "@/lib/form-guard";
 
 type JobApplicationFormProps = {
   jobId: number;
@@ -15,6 +17,7 @@ export function JobApplicationForm({ jobId, jobTitle = "", action }: JobApplicat
   const [submitted, setSubmitted] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const startedAt = useRef(0);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -26,6 +29,9 @@ export function JobApplicationForm({ jobId, jobTitle = "", action }: JobApplicat
       setSubmitted(true); // honeypot filled → bot
       return;
     }
+    const guard = guardSubmission(startedAt.current || Date.now());
+    if (guard === "too-fast") return setSubmitted(true); // bot-speed submit: drop silently
+    if (guard === "cooldown") return setError(COOLDOWN_MESSAGE);
     const v = (k: string) => String(formData.get(k) ?? "");
     setPending(true);
     try {
@@ -48,6 +54,9 @@ export function JobApplicationForm({ jobId, jobTitle = "", action }: JobApplicat
         () => action(formData)
       );
       setSubmitted(true);
+      markSubmitted();
+      track("job_apply_submit", {});
+      track("generate_lead", { form: "job_apply" });
     } catch (err) {
       console.error(err);
       setError("Something went wrong. Please try again.");
@@ -73,26 +82,26 @@ export function JobApplicationForm({ jobId, jobTitle = "", action }: JobApplicat
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5">
+    <form onSubmit={onSubmit} className="space-y-5" data-track-form="job_apply" onFocus={() => (startedAt.current ||= Date.now())}>
       {/* Honeypot: hidden from people; bots that fill it are dropped silently */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
       <div>
         <label htmlFor="apply-fullName" className="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-2">
           Full name <span aria-hidden className="text-dark-green">*</span>
         </label>
-        <input required id="apply-fullName" name="fullName" className="field-input" />
+        <input required maxLength={100} autoComplete="name" id="apply-fullName" name="fullName" className="field-input" />
       </div>
       <div>
         <label htmlFor="apply-email" className="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-2">
           Email <span aria-hidden className="text-dark-green">*</span>
         </label>
-        <input required type="email" id="apply-email" name="email" className="field-input" />
+        <input required maxLength={200} autoComplete="email" type="email" id="apply-email" name="email" className="field-input" />
       </div>
       <div>
         <label htmlFor="apply-phone" className="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-2">
           Phone <span aria-hidden className="text-dark-green">*</span>
         </label>
-        <input required type="tel" id="apply-phone" name="phone" className="field-input" />
+        <input required maxLength={20} pattern="[0-9+ ()-]{10,20}" autoComplete="tel" type="tel" id="apply-phone" name="phone" className="field-input" />
       </div>
       <div>
         <label htmlFor="apply-experience" className="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-2">
@@ -108,7 +117,7 @@ export function JobApplicationForm({ jobId, jobTitle = "", action }: JobApplicat
         <label htmlFor="apply-coverNote" className="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-2">
           Note (optional)
         </label>
-        <textarea id="apply-coverNote" name="coverNote" rows={3} className="field-input resize-none" />
+        <textarea id="apply-coverNote" name="coverNote" rows={3} maxLength={2000} className="field-input resize-none" />
       </div>
       <ConsentCheckbox
         id="apply-consent"

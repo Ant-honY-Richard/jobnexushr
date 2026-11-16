@@ -37,7 +37,7 @@ export default function PayrollPage() {
             <span className="text-green">Every month.</span>
           </>
         }
-        description="Your workers can be employed on the Job Nexus HR payroll. We handle salaries, statutory contributions, attendance input and exits — you keep full visibility."
+        description="Your workers can be employed on the Job Nexus HR payroll. We calculate and pay salaries and statutory contributions (PF, ESI, PT) and settle exits — you keep full visibility. Day-to-day attendance and replacements are covered by Workforce Management."
         visual={{ asset: "page-payroll", icon: "payroll", label: "Payroll" }}
       />
 

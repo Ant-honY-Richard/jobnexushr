@@ -1,5 +1,4 @@
 import { PageHero } from "@/components/PageHero";
-import { JOB_INDUSTRIES, JOB_TYPES } from "@/lib/job-filters";
 import { CTASection } from "@/components/CTASection";
 
 export const metadata = {
@@ -91,7 +90,7 @@ export default function CandidatesPage() {
             <form
               action="/jobs"
               method="get"
-              className="grid grid-cols-1 md:grid-cols-4 gap-6"
+              className="grid grid-cols-1 md:grid-cols-2 gap-6"
             >
               <div>
                 <label htmlFor="cand-q" className="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-2">
@@ -100,7 +99,7 @@ export default function CandidatesPage() {
                 <input
                   type="text"
                   id="cand-q" name="q"
-                  placeholder="e.g. Operations Manager"
+                  placeholder="e.g. Picker, Housekeeping"
                   className="field-input"
                 />
               </div>
@@ -111,33 +110,11 @@ export default function CandidatesPage() {
                 <input
                   type="text"
                   id="cand-location" name="location"
-                  placeholder="e.g. Bengaluru"
+                  placeholder="e.g. Bengaluru, Hyderabad"
                   className="field-input"
                 />
               </div>
-              <div>
-                <label htmlFor="cand-industry" className="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-2">
-                  Industry
-                </label>
-                <select id="cand-industry" name="industry" className="field-input">
-                  <option value="">All industries</option>
-                  {JOB_INDUSTRIES.map((o) => (
-                    <option key={o}>{o}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="cand-type" className="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-2">
-                  Type
-                </label>
-                <select id="cand-type" name="type" className="field-input">
-                  <option value="">All types</option>
-                  {JOB_TYPES.map((o) => (
-                    <option key={o}>{o}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="md:col-span-4 flex justify-end">
+              <div className="md:col-span-2 flex justify-end">
                 <button
                   type="submit"
                   data-cursor="cta"

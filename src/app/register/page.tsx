@@ -6,6 +6,7 @@ export const metadata = {
   title: "Register for jobs — Job Nexus HR",
   description:
     "Register once in 30 seconds and a recruiter will call you when a matching job opens. Free for candidates — we never charge any fee.",
+  alternates: { canonical: "/register" },
 };
 
 const STEPS = [
@@ -93,7 +94,14 @@ export default function RegisterPage() {
 
         <div className="relative order-none rounded-[28px] border border-white bg-white p-6 shadow-[0_40px_90px_-40px_rgba(4,46,39,0.45)] max-lg:order-2 sm:p-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:p-10">
           <h2 className="text-[clamp(1.5rem,2.4vw,2rem)] font-semibold leading-tight tracking-[-0.02em] text-ink">Your details</h2>
-          <p className="mb-7 mt-1 text-[15px] text-ink/70">Takes about 30 seconds. Fields with * are required.</p>
+          <p className="mt-1 text-[15px] text-ink/70">Takes about 30 seconds. Fields with * are required.</p>
+          <p className="mb-7 mt-3 rounded-xl bg-green/[0.07] px-4 py-3 text-[14px] leading-relaxed text-ink/80">
+            This registers you for <strong>future roles</strong>. Saw a specific job advertised?{" "}
+            <Link href="/jobs" className="font-medium text-dark-green underline underline-offset-2">
+              Apply on that job&apos;s page
+            </Link>{" "}
+            instead.
+          </p>
           <RegisterForm />
         </div>
       </div>

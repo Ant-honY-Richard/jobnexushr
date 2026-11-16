@@ -206,7 +206,7 @@ export function Audience() {
           </Link>
 
           {/* Closing block + button */}
-          <motion.div {...rise(0.55)} className="mt-14 lg:mt-12">
+          <motion.div {...rise(0.55)} className="mt-14 lg:mt-auto lg:pt-12">
             <div className="flex items-center gap-5">
               <span className="grid h-14 w-14 place-items-center rounded-full bg-green/12 text-ink ring-1 ring-green/15">
                 <JNIcon name="volume" className="h-7 w-7" />
@@ -221,10 +221,14 @@ export function Audience() {
             <p className="mt-4 max-w-md text-[17px] leading-relaxed text-ink/75">
               The right people in the right roles, and one person accountable for keeping it that way.
             </p>
+            <p className="mt-4 flex w-fit items-center gap-2 rounded-full bg-green/10 px-3 py-1.5 text-[13px] font-medium text-dark-green ring-1 ring-green/30">
+              <span className="h-1.5 w-1.5 rounded-full bg-green" aria-hidden />
+              The same team stays after they join.
+            </p>
             <Link
               href="/contact"
               data-cursor="cta"
-              className="group mt-8 flex w-full items-center justify-center gap-3 rounded-xl bg-forest px-8 py-5 text-[13px] font-semibold uppercase tracking-[0.12em] text-off-white transition-colors duration-500 hover:bg-green hover:text-ink sm:inline-flex sm:w-auto"
+              className="group mt-8 flex w-full items-center justify-center gap-3 rounded-xl border-2 border-forest bg-forest px-8 py-5 text-[13px] font-semibold uppercase tracking-[0.12em] text-off-white transition-colors duration-500 hover:border-green hover:bg-green hover:text-ink sm:inline-flex sm:w-auto sm:min-w-[19rem]"
             >
               Tell us what you need <span className="btn-arrow">→</span>
             </Link>
@@ -313,7 +317,7 @@ export function Audience() {
           </Link>
 
           {/* Closing block + button */}
-          <motion.div {...rise(0.65)} className="mt-14 lg:mt-12">
+          <motion.div {...rise(0.65)} className="mt-14 lg:mt-auto lg:pt-12">
             <div className="flex items-center gap-5">
               <span className="grid h-14 w-14 place-items-center rounded-full bg-green/15 text-off-white ring-1 ring-green/40">
                 <JNIcon name="candidate" className="h-7 w-7" />
@@ -328,14 +332,14 @@ export function Audience() {
             <p className="mt-4 max-w-md text-[17px] leading-relaxed text-off-white/80">
               Starting out or ready for your next step — we&apos;ll help you find work that fits.
             </p>
-            <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-green/15 px-3 py-1.5 text-[13px] font-medium text-off-white ring-1 ring-green/40">
+            <p className="mt-4 flex w-fit items-center gap-2 rounded-full bg-green/15 px-3 py-1.5 text-[13px] font-medium text-off-white ring-1 ring-green/40">
               <span className="h-1.5 w-1.5 rounded-full bg-green" aria-hidden />
               {NO_FEE}
             </p>
             <Link
               href="/register"
               data-cursor="cta"
-              className="group mt-8 flex w-full items-center justify-center gap-3 rounded-2xl border-2 border-green px-8 py-5 text-[13px] font-semibold uppercase tracking-[0.12em] text-off-white transition-colors duration-500 hover:bg-green hover:text-ink sm:inline-flex sm:w-auto"
+              className="group mt-8 flex w-full items-center justify-center gap-3 rounded-xl border-2 border-green px-8 py-5 text-[13px] font-semibold uppercase tracking-[0.12em] text-off-white transition-colors duration-500 hover:bg-green hover:text-ink sm:inline-flex sm:w-auto sm:min-w-[19rem]"
             >
               Register for jobs <span className="btn-arrow">→</span>
             </Link>

@@ -27,7 +27,7 @@ export default function PrivacyPage() {
       }
       intro={
         <p>
-          This policy explains what personal data {LEGAL_NAME} (&ldquo;we&rdquo;) collects through this website and
+          This policy explains what personal data {LEGAL_NAME}{" "}(&ldquo;we&rdquo;) collects through this website and
           our recruitment and staffing work, why we collect it, who we share it with, how long we keep it and the
           rights you have. We follow India&apos;s Digital Personal Data Protection Act, 2023 (DPDP Act) and the
           Information Technology Act, 2000 with its rules. We are the &ldquo;Data Fiduciary&rdquo; for this data.
@@ -96,7 +96,7 @@ export default function PrivacyPage() {
               We process your data on the basis of the consent you give when you tick the box on our forms, accept
               analytics cookies, or contact us — and, where the law allows, for legitimate uses such as meeting a
               legal obligation. You can withdraw consent at any time by emailing{" "}
-              <a href={`mailto:${G.email}`} className={a}>{G.email}</a> or using &ldquo;Cookie settings&rdquo; in the
+              <a href={`mailto:${G.email}`} className={a}>{G.email}</a>{" "}or using &ldquo;Cookie settings&rdquo; in the
               footer. Withdrawing doesn&apos;t affect anything done before, but we may no longer be able to put you
               forward for roles.
             </p>

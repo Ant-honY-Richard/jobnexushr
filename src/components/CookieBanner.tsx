@@ -13,10 +13,11 @@ export function CookieBanner() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    // Read after mount (localStorage is browser-only); a short delay keeps it out of the loader.
+    // Read after mount (localStorage is browser-only). Shown straight away: a delayed, fading banner
+    // becomes the page's "largest paint" late and hurts the mobile LCP score.
     const t = window.setTimeout(() => {
       if (readConsent() === null) setOpen(true);
-    }, 1200);
+    }, 0);
     const off = onConsentOpen(() => setOpen(true));
     return () => {
       window.clearTimeout(t);
@@ -37,7 +38,7 @@ export function CookieBanner() {
           aria-modal="false"
           aria-labelledby="cookie-title"
           aria-describedby="cookie-desc"
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 1, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}

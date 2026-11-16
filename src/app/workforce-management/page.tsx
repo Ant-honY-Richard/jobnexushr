@@ -40,7 +40,7 @@ export default function WorkforceManagementPage() {
             <span className="text-green">on day one.</span>
           </>
         }
-        description="Attendance, shift cover, payroll questions and grievances — handled every day by our team, so your managers can focus on the work."
+        description="Attendance, shift gaps, replacements and grievances — handled every day by our team, so your managers can focus on the work. (Salaries and PF/ESI are Managed Payroll.)"
         visual={{ asset: "page-workforce", icon: "workforce", label: "Workforce" }}
       />
 

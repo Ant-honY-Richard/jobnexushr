@@ -26,7 +26,7 @@ export default function TermsPage() {
       }
       intro={
         <p>
-          This website is run by {LEGAL_NAME} to describe our recruitment, staffing, payroll and compliance services
+          This website is run by {LEGAL_NAME}{" "}to describe our recruitment, staffing, payroll and compliance services
           and to let employers and job seekers contact us. By using it you agree to these terms. If you don&apos;t
           agree, please don&apos;t use the site.
         </p>

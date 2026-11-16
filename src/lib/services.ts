@@ -61,7 +61,7 @@ export const SERVICES: Service[] = [
     name: "Managed Payroll",
     icon: "payroll",
     head: "Your people. Our payroll.",
-    body: "Your workforce on our payroll — salaries, statutory contributions, attendance and exits handled every month.",
+    body: "Your workforce on our payroll — we calculate and pay salaries and statutory contributions (PF, ESI, PT) every month. Day-to-day attendance and replacements are Workforce Management.",
     need: "Workers employed on a partner's payroll, not yours",
     detail: [
       "Worker payroll administration",
@@ -115,7 +115,7 @@ export const SERVICES: Service[] = [
     name: "Workforce Management",
     icon: "workforce",
     head: "The real work starts after day one.",
-    body: "Day-to-day support after people start — attendance, replacements, grievances and regular reviews.",
+    body: "Day-to-day support after people start — attendance, shift gaps, replacements, grievances and regular reviews. Salaries and statutory contributions are Managed Payroll.",
     need: "Attendance, replacements and escalations handled day to day",
     detail: [
       "Daily attendance coordination",

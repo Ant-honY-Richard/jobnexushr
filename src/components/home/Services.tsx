@@ -33,7 +33,7 @@ const SERVICES: { code: string; icon: IconName; href: string; name: string; body
     name: "Managed Payroll",
     body: "Your workforce on our payroll, with the admin handled for you.",
     detail:
-      "Salaries, PF and ESI, attendance input and exits — managed every month by our team.",
+      "The money side: salaries, PF, ESI and PT calculated, paid and filed every month, plus full-and-final settlements.",
   },
   {
     code: "04",
@@ -60,7 +60,7 @@ const SERVICES: { code: string; icon: IconName; href: string; name: string; body
     name: "Workforce Management",
     body: "Day-to-day support after people start work.",
     detail:
-      "Attendance, shift gaps, replacements and grievances — handled by our team, not yours.",
+      "The people side: attendance, shift gaps, replacements and grievances — handled day to day by our team, not yours.",
   },
 ];
 

@@ -26,12 +26,12 @@ Status key: **Built** = exists in the code · **Launch** = needed to go live, no
 
 | Bucket | Estimate | Actual |
 |---|---:|---:|
-| One-time build (336 h × ₹1,000) — §2 | **₹3,36,000** | |
+| One-time build (354.5 h × ₹1,000) — §2 | **₹3,54,500** | |
 | Running cost to launch, per year — §3 | **₹21,600 / yr** | |
-| **Year-1 total (build + running)** | **₹3,57,600** | |
+| **Year-1 total (build + running)** | **₹3,76,100** | |
 | *Pending one-time add-ons (not included above) — §4* | *₹90,000* | |
 | *Pending recurring add-ons (not included above) — §4* | *₹4,800 / yr* | |
-| *Year-1 total if every pending item is added* | *₹4,52,400* | |
+| *Year-1 total if every pending item is added* | *₹4,70,900* | |
 
 ---
 
@@ -163,7 +163,27 @@ Rate assumption: **₹1,000/h**. `Est. ₹ = Hours × 1,000`.
 | Form consent boxes (3 forms) + consent record in emails | Built | 0.5 | 500 | | |
 | Privacy / Terms / Cookies rewrite, LEGAL config, footer disclosures, QA | Built | 1.5 | 1,500 | | Lawyer review not included |
 
-**One-time build total: 36 + 105 + 12 + 60 + 55 + 16 + 6 + 5 + 4 + 8 + 2 + 1 + 1.5 + 2 + 2 + 1.5 + 1 + 1 + 6 + 6 + 5 = 336 h → ₹3,36,000**
+### 2.13 Website audit fixes (2026-11-13 → 15) — 10.5 h
+| Item | Status | Hours | Est. ₹ | Actual ₹ | Notes |
+|---|---|---:|---:|---:|---|
+| Sample jobs (no DB) + register-vs-apply clarity | Built | 1.5 | 1,500 | | Remove when DB jobs go live |
+| Self-hosted fonts, banner LCP fix, contrast, Lighthouse runs | Built | 1.5 | 1,500 | | |
+| Security headers (CSP etc.) + form hardening | Built | 2 | 2,000 | | Pen-test not included |
+| GA4 event plan + implementation | Built | 1.5 | 1,500 | | |
+| Custom dropdown + focus-ring fix on jobs search (2026-11-15) | Built | 1 | 1,000 | | |
+| Search suggestions while typing + Bengaluru/Bangalore aliases (2026-11-15) | Built | 1.5 | 1,500 | | |
+| Employer qualifiers, partner route, payroll/workforce copy, legal spacing, cookie wording | Built | 1.5 | 1,500 | | |
+
+### 2.14 Live jobs from Valiro + jobs SEO (2026-11-16) — 8 h
+| Item | Status | Hours | Est. ₹ | Actual ₹ | Notes |
+|---|---|---:|---:|---:|---|
+| Valiro reader (company page + JobPosting parse, cache, merge, expiry) | Built | 2.5 | 2,500 | | No DB / API key needed |
+| /jobs rebuild, job card, Apply-on-Valiro, filters | Built | 1.5 | 1,500 | | |
+| Job detail pages with JobPosting JSON-LD | Built | 1.5 | 1,500 | | |
+| City / role / role+city landing pages, keyword research | Built | 1.5 | 1,500 | | |
+| Sitemap, live llms.txt, GA4 apply event, QA | Built | 1 | 1,000 | | |
+
+**One-time build total: 36 + 105 + 12 + 60 + 55 + 16 + 6 + 5 + 4 + 8 + 2 + 1 + 1.5 + 2 + 2 + 1.5 + 1 + 1 + 6 + 6 + 5 + 8 + 1 + 1.5 + 8 = 354.5 h → ₹3,54,500**
 
 ---
 
@@ -208,6 +228,12 @@ add the actual when known.
 
 | Date | Item added / changed | Type (one-time / recurring / removal) | Est. ₹ | Actual ₹ | Change Log # in spec.md | Notes |
 |---|---|---|---:|---:|---|---|
+| 2026-11-16 | Filter test + forgiving search (dmart/elasticrun/warehouse) | one-time | 0 | | 174 | Within §2.14 |
+| 2026-11-16 | Live Valiro jobs + job pages + SEO landing pages + sitemap/llms.txt | one-time | 8,000 | | 169–173 | See §2.14 |
+| 2026-11-15 | Jobs search: type-ahead suggestions + place aliases | one-time | 1,500 | | 168 | §2.13 |
+| 2026-11-15 | Jobs search: custom dropdowns + single focus ring | one-time | 1,000 | | 167 | §2.13 |
+| 2026-11-15 | Start-here closing blocks aligned (Audience) | one-time | 0 | | 166 | Within §2.13 |
+| 2026-11-13 | Website audit fixes: sample jobs, fonts/LCP, contrast, security headers, form guard, GA4 events, partner route, copy | one-time | 8,000 | | 153–165 | See §2.13; not committed yet |
 | 2026-11-13 | Company name, registered office and CIN added from incorporation docs | one-time | 0 | | 151 | Within §2.12 |
 | 2026-11-13 | Legal compliance: legal-checker skill, cookie banner, form consent, legal pages rewrite | one-time | 5,000 | | 146–150 | See §2.12 |
 | 2026-11-13 | GTM start-event fix in Analytics (part of §2.11) | one-time | 0 | | 145 | Covered by the SEO item |

@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CONTACT, NO_FEE, whatsappLink } from "@/lib/site";
 import { emailEnabled, sendSubmissionEmail } from "@/lib/emailjs";
 import { ConsentCheckbox, consentRecord } from "./ConsentCheckbox";
+import { track } from "@/lib/track";
+import { COOLDOWN_MESSAGE, guardSubmission, markSubmitted } from "@/lib/form-guard";
 
 const JOB_TYPES = [
   "Warehouse & logistics",
@@ -28,11 +30,17 @@ const Req = () => <span className="text-green"> *</span>;
 /** 30-second candidate registration: emailed to the team via EmailJS (no database needed). */
 export function RegisterForm() {
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [notice, setNotice] = useState<string | null>(null);
+  const startedAt = useRef(0);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     if (String(f.get("website") ?? "")) return setState("done"); // honeypot
+    const guard = guardSubmission(startedAt.current || Date.now());
+    if (guard === "too-fast") return setState("done"); // bot-speed submit: drop silently
+    if (guard === "cooldown") return setNotice(COOLDOWN_MESSAGE);
+    setNotice(null);
     const v = (k: string) => String(f.get(k) ?? "").trim();
     setState("sending");
     try {
@@ -54,6 +62,9 @@ export function RegisterForm() {
         },
       });
       setState("done");
+      markSubmitted();
+      track("candidate_register_submit", { job_type: v("jobType") || "unknown" });
+      track("generate_lead", { form: "candidate_register" });
     } catch (err) {
       console.error(err);
       setState("error");
@@ -77,12 +88,16 @@ export function RegisterForm() {
   }
 
   return (
-    <form onSubmit={onSubmit}>
+    <form
+      onSubmit={onSubmit}
+      onFocus={() => (startedAt.current ||= Date.now())}
+      data-track-form="candidate_register"
+    >
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="reg-name" className={label}>Full name<Req /></label>
-          <input id="reg-name" name="name" required autoComplete="name" placeholder="Your name" className={field} />
+          <input id="reg-name" name="name" required maxLength={100} autoComplete="name" placeholder="Your name" className={field} />
         </div>
         <div>
           <label htmlFor="reg-phone" className={label}>Phone (WhatsApp)<Req /></label>
@@ -90,7 +105,7 @@ export function RegisterForm() {
         </div>
         <div>
           <label htmlFor="reg-city" className={label}>City<Req /></label>
-          <input id="reg-city" name="city" required autoComplete="address-level2" placeholder="e.g. Bangalore" className={field} />
+          <input id="reg-city" name="city" required maxLength={80} autoComplete="address-level2" placeholder="e.g. Bangalore" className={field} />
         </div>
         <div>
           <label htmlFor="reg-type" className={label}>Job you want<Req /></label>
@@ -112,15 +127,15 @@ export function RegisterForm() {
         </div>
         <div>
           <label htmlFor="reg-email" className={label}>Email <span className="font-normal text-muted">(optional)</span></label>
-          <input id="reg-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" className={field} />
+          <input id="reg-email" name="email" type="email" maxLength={200} autoComplete="email" placeholder="you@example.com" className={field} />
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="reg-cv" className={label}>CV link <span className="font-normal text-muted">(optional — Google Drive or similar)</span></label>
-          <input id="reg-cv" name="cv" type="url" placeholder="https://" className={field} />
+          <input id="reg-cv" name="cv" type="url" maxLength={300} placeholder="https://" className={field} />
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="reg-note" className={label}>Anything else <span className="font-normal text-muted">(optional)</span></label>
-          <textarea id="reg-note" name="note" rows={3} placeholder="Shift you prefer, when you can start…" className={`${field} resize-none`} />
+          <textarea id="reg-note" name="note" rows={3} maxLength={1000} placeholder="Shift you prefer, when you can start…" className={`${field} resize-none`} />
         </div>
       </div>
 
@@ -129,6 +144,10 @@ export function RegisterForm() {
         purpose="contact me about jobs and share my profile with employers for roles I agree to"
         className="mt-6"
       />
+
+      {notice && (
+        <p role="status" className="mt-5 rounded-xl border border-amber-600/30 bg-amber-50 px-4 py-3 text-[14px] text-amber-900">{notice}</p>
+      )}
 
       {state === "error" && (
         <p role="alert" className="mt-5 rounded-xl border border-red-700/30 bg-red-700/5 px-4 py-3 text-[14px] text-red-800">

@@ -174,7 +174,7 @@ export function Industries() {
                       onClick={() => setActive(i)}
                       data-cursor="label"
                       data-cursor-label="View"
-                      className={`group w-full text-left flex items-center justify-between gap-4 py-4 transition-colors duration-500 ${isActive ? "text-green" : "text-ink hover:text-ink"}`}
+                      className={`group w-full text-left flex items-center justify-between gap-4 py-4 transition-colors duration-500 ${isActive ? "text-dark-green" : "text-ink hover:text-ink"}`}
                     >
                       <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted w-8">
                         {String(i + 1).padStart(2, "0")}

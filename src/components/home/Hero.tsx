@@ -203,11 +203,12 @@ function IndustryStrip() {
         <div className="overflow-hidden border-y border-rule">
           <div className="workforce-strip py-8 lg:py-10">
             {[...INDUSTRIES, ...INDUSTRIES, ...INDUSTRIES].map((ind, i) => (
-              <div key={`${ind}-${i}`} className="flex shrink-0 items-center gap-8 px-8">
+              // Only the first set is read by screen readers; the copies exist for the seamless loop.
+              <div key={`${ind}-${i}`} className="flex shrink-0 items-center gap-8 px-8" aria-hidden={i >= INDUSTRIES.length || undefined}>
                 <span className="editorial whitespace-nowrap text-[clamp(2rem,5vw,5rem)] leading-none tracking-[-0.03em] text-ink/85">
                   {ind}
                 </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-green">●</span>
+                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-green" aria-hidden>●</span>
               </div>
             ))}
           </div>

@@ -1,5 +1,6 @@
 import { CONTACT, SITE_URL, SOCIAL } from "@/lib/site";
 import { SERVICES } from "@/lib/services";
+import type { Job } from "@/lib/valiro";
 
 const ORG_ID = `${SITE_URL}/#organization`;
 
@@ -105,53 +106,88 @@ export function breadcrumbSchema(items: { name: string; path: string }[]) {
 }
 
 const EMPLOYMENT_TYPE: Record<string, string> = {
-  permanent: "FULL_TIME",
-  "full-time": "FULL_TIME",
   "full time": "FULL_TIME",
+  "part time": "PART_TIME",
   contract: "CONTRACTOR",
   temporary: "TEMPORARY",
-  volume: "FULL_TIME",
-  "part-time": "PART_TIME",
   internship: "INTERN",
 };
 
-/** Google for Jobs markup for one open role. */
-export function jobPostingSchema(job: {
-  id: number;
-  title: string;
-  company: string;
-  location: string;
-  industry: string;
-  employmentType: string;
-  description: string;
-  responsibilities: string | null;
-  requirements: string | null;
-  createdAt: Date;
-}) {
-  const parts = [job.description, job.responsibilities, job.requirements].filter(Boolean).join("\n\n");
-  const posted = new Date(job.createdAt);
-  const validThrough = new Date(posted.getTime() + 60 * 24 * 60 * 60 * 1000);
+/**
+ * Google-for-Jobs data for one opening (from Valiro). Applying happens on Valiro, so directApply is false.
+ * Only real, current openings get this — expired ones 404 and leave the sitemap.
+ */
+export function jobPostingSchema(job: Job) {
+  const url = `${SITE_URL}/jobs/${job.slug}`;
   return {
     "@context": "https://schema.org",
     "@type": "JobPosting",
-    title: job.title,
-    description: parts.replace(/\n/g, "<br>"),
-    datePosted: posted.toISOString().slice(0, 10),
-    validThrough: validThrough.toISOString(),
+    "@id": `${url}#jobposting`,
+    title: job.remote ? `Work From Home ${job.role}` : job.role,
+    description: job.descriptionHtml || `<p>${job.summary}</p>`,
+    datePosted: job.datePosted,
+    ...(job.validThrough ? { validThrough: job.validThrough } : {}),
     employmentType: EMPLOYMENT_TYPE[job.employmentType.toLowerCase()] ?? "FULL_TIME",
     industry: job.industry,
+    occupationalCategory: job.role,
+    totalJobOpenings: job.openings,
     identifier: { "@type": "PropertyValue", name: "Job Nexus HR", value: String(job.id) },
-    url: `${SITE_URL}/jobs/${job.id}`,
-    hiringOrganization: {
-      "@type": "Organization",
-      name: job.company,
-      sameAs: SITE_URL,
-      logo: `${SITE_URL}/logo.png`,
-    },
+    url,
+    directApply: false,
+    hiringOrganization:
+      job.company === "Job Nexus HR"
+        ? { "@type": "Organization", "@id": ORG_ID, name: "Job Nexus HR", sameAs: SITE_URL, logo: `${SITE_URL}/logo.png` }
+        : { "@type": "Organization", name: job.company },
+    ...(job.remote
+      ? {
+          jobLocationType: "TELECOMMUTE",
+          applicantLocationRequirements: { "@type": "Country", name: "India" },
+        }
+      : {}),
     jobLocation: {
       "@type": "Place",
-      address: { "@type": "PostalAddress", addressLocality: job.location, addressCountry: "IN" },
+      address: {
+        "@type": "PostalAddress",
+        ...(job.streetAddress ? { streetAddress: job.streetAddress } : job.area ? { streetAddress: job.area } : {}),
+        addressLocality: job.city,
+        ...(job.region ? { addressRegion: job.region } : {}),
+        ...(job.postalCode ? { postalCode: job.postalCode } : {}),
+        addressCountry: "IN",
+      },
     },
-    directApply: true,
+    ...(job.salaryMin
+      ? {
+          baseSalary: {
+            "@type": "MonetaryAmount",
+            currency: "INR",
+            value: {
+              "@type": "QuantitativeValue",
+              ...(job.salaryMax && job.salaryMax !== job.salaryMin
+                ? { minValue: job.salaryMin, maxValue: job.salaryMax }
+                : { value: job.salaryMin }),
+              unitText: job.salaryUnit ?? "MONTH",
+            },
+          },
+        }
+      : {}),
+    ...(job.education
+      ? { educationRequirements: { "@type": "EducationalOccupationalCredential", credentialCategory: "high school" } }
+      : {}),
+  };
+}
+
+/** A list of job pages (used on /jobs and the landing pages). */
+export function jobListSchema(name: string, jobs: Job[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name,
+    numberOfItems: jobs.length,
+    itemListElement: jobs.slice(0, 100).map((j, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: `${SITE_URL}/jobs/${j.slug}`,
+      name: `${j.title} – ${j.company}`,
+    })),
   };
 }

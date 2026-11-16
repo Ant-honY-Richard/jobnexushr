@@ -18,8 +18,8 @@
   --color-forest: #042e27;
   --color-off-white: #faf9f7;
   --color-muted: #5b5d54;
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+  --font-sans: var(--font-plex-sans), "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
 }
 
 * {
@@ -55,7 +55,7 @@ body {
 
 /* Handwritten accent (Contact page signature line) */
 .font-script {
-  font-family: "Caveat", "Segoe Script", cursive;
+  font-family: var(--font-caveat), "Caveat", "Segoe Script", cursive;
   letter-spacing: 0;
 }
 
@@ -676,6 +676,12 @@ textarea:focus-visible,
 select:focus-visible,
 button:focus-visible {
   outline-offset: 2px;
+}
+
+/* Fields that draw their own focus ring on the wrapper (.field-shell): no second outline inside */
+.field-shell :focus-visible,
+.field-shell:focus-visible {
+  outline: none;
 }
 
 /* Form */

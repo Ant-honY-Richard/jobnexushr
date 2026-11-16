@@ -40,7 +40,7 @@ npx tsx scripts/seed.ts     # insert 4 sample jobs (needs DATABASE_URL)
 ### Environment variables (see `.env.example`)
 | Var | Needed for | Notes |
 |---|---|---|
-| `DATABASE_URL` | `/contact`, `/jobs`, `/jobs/[id]`, `/api/health`, seed | Not needed to build or to view static pages |
+| `DATABASE_URL` | `/contact` (save alongside email), `/api/health`, seed | Not needed to build or to view pages. Jobs now come from Valiro, not the DB |
 | `NEXT_PUBLIC_SITE_URL` | canonical/OG URLs, `sitemap.xml`, `robots.txt`, JSON-LD | Defaults to `https://www.jobnexushr.com` (was the placeholder `jobnexus.example` until #130) |
 | `NEXT_PUBLIC_GA_ID` | Google Analytics 4 tag | Defaults to `GTM-WWJ87LXS` (GA4 property "Job Nexus HR Website", stream 16333979074, owner anthonyrichard@jobnexushr.com). Set to empty to turn analytics off |
 | `NEXT_PUBLIC_GSC_VERIFICATION` | Optional Search Console meta-tag token | Not needed — Search Console is verified by the file `public/google57be15b428bba9bc.html` (**never delete it**) |
@@ -63,10 +63,11 @@ npx tsx scripts/seed.ts     # insert 4 sample jobs (needs DATABASE_URL)
 | `/workforce-management` | `src/app/workforce-management/page.tsx` | static | 6 lifecycle stages + 6 modules |
 | `/payroll` | `src/app/payroll/page.tsx` | static | 4-step monthly `CYCLE` + 6-item scope table |
 | `/employers` | `src/app/employers/page.tsx` | static | 5-step journey + `ServiceFinder` + 5 commitments |
+| `/jobs/[slug]`, `/jobs/in/[city]`, `/jobs/role/[role]`, `/jobs/role/[role]/[city]` | `src/app/jobs/…` | ISR 30 min | Live Valiro job pages + SEO landing pages (see §7 #169–173) |
+| `/llms.txt` | `src/app/llms.txt/route.ts` | ISR 30 min | AI-assistant summary + current openings |
 | `/register` | `src/app/register/page.tsx` | static | Candidate registration (30s form via EmailJS, no-fee promise, WhatsApp alternative) |
 | `/candidates` | `src/app/candidates/page.tsx` | static | Job-search form (GET → `/jobs`, filters from `lib/job-filters.ts`) + "After you apply" + 6 candidate services |
 | `/jobs` | `src/app/jobs/page.tsx` | dynamic | Reads `jobs` table; **filters work** via `?q=&location=&industry=&type=` |
-| `/jobs/[id]` | `src/app/jobs/[id]/page.tsx` | dynamic | Job detail + application form (server action) |
 | `/contact` | `src/app/contact/page.tsx` | dynamic | Custom hero (no PageHero): sticky left column (contact cards + office photo card), form card (server action), "What happens next" progress track |
 | `/privacy`, `/terms`, `/cookies` | `src/app/{privacy,terms,cookies}/page.tsx` | static | Full legal pages (DPDP-style privacy notice with Grievance Officer, terms under Indian law, cookie table) through `LegalPage`; owner facts come from `LEGAL` in `lib/site.ts` |
 | `/api/health` | `src/app/api/health/route.ts` | dynamic | `{ok:true}` / 500 if DB unreachable |
@@ -141,6 +142,9 @@ and anything on dark. Reduced motion is honoured: loops stop in CSS and motion e
 | `icons/JNIcon.tsx` | **Custom Job Nexus HR icon set** (35 icons, 32×32 grid, 1.5 stroke, one green accent each): services (`recruit volume payroll compliance verify workforce`), brand (`continuity nexus talent growth`), process (`requirement understand match deploy attendance support`), audiences (`employer candidate message mail story check cross`), industries (`tech bfsi healthcare pharma manufacturing retail ecommerce logistics hospitality telecom construction bpo`). Exports `JNIcon`, `IconBadge` (icon in the chamfer tile; `size sm/md/lg`, `tone light/dark`, `active`), `CHAMFER`, `IconName`. Drawing rules are in the file header — follow them for new icons |
 | `visual/BrandVisual.tsx` | The hero's visual language, reusable: photo in a rounded-chamfer SVG mask + green chamfer shape behind + thin green outline strokes that draw in. Props: `asset` (slot in `src/lib/visuals.ts`), `icon` (fallback art), `label`, `aspect`, `tone`, `shape left/right`, `frame chamfer/full` (`full` = whole image, rounded, for posters with text), `play` (override in-view trigger). Without a photo it renders `BrandArt` (tinted dot-grid field, rotating orbit rings, the icon on a chamfer tile, tagline label) — also exported and used by `Team` |
 | `ServiceFinder.tsx` | "Start from your situation" list: plain-language need → service (from `lib/services.ts`); whole row links. Optional `exclude` slug |
+| `jobs/JobCard.tsx`, `jobs/BrowseJobs.tsx`, `jobs/JobHub.tsx` | Valiro job card (Apply on Valiro), browse-by city/role links, landing-page layout |
+| `SuggestInput.tsx` | Text field with type-ahead suggestions (ARIA combobox); used for /jobs title + location |
+| `FilterSelect.tsx` | Styled dropdown for search toolbars (ARIA listbox + hidden input); used on /jobs |
 | `LegalPage.tsx` | Long-form layout for legal pages: "Last updated" date, contents list, numbered sections (01, 02…), `.prose-jn`, note callout, sibling links |
 | `CookieBanner.tsx` | Cookie consent card (Accept / Reject equal), shown until a choice; re-opened by `openConsent()` |
 | `CookieSettingsButton.tsx` | "Cookie settings" button (footer, Cookie Policy) that re-opens the banner |
@@ -184,10 +188,8 @@ Tables (`src/db/schema.ts`): `jobs`, `contact_submissions`, `job_applications`.
 
 - `src/db/index.ts` — **lazy** Drizzle/pg pool (created on first query; throws `DATABASE_URL is required` only then).
 - **Contact action** (`contact/page.tsx`): trims + length-caps every field, requires name/email/message and a valid email, else throws (form shows error).
-- **Apply action** (`jobs/[id]/page.tsx`): same validation; also checks the job exists and `is_active`.
-- **`/jobs`**: only `is_active = true`; case-insensitive contains-match on title/location/industry/type (LIKE wildcards escaped). DB failure → empty state.
-- **`/jobs/[id]`**: id must be 1–9 digits; inactive/missing/DB-error → 404.
-- Submissions are **stored only** — no email notification is sent (see Known Issues).
+- **Jobs** (`lib/valiro.ts`): read-only from Valiro's public pages (no credentials); description HTML passes an allow-list sanitiser before `dangerouslySetInnerHTML`; expired/unknown jobs → 404; Valiro unreachable → empty state. Applying happens on Valiro. The `jobs`/`job_applications` tables and `JobApplicationForm.tsx` are kept unused until DB job posts are built.
+- Submissions are **emailed via EmailJS** and also saved to the DB when it exists (`deliver()`).
 
 ---
 
@@ -230,6 +232,39 @@ update `width/height` in `Logo.tsx` if the aspect ratio changes.
 ## 7. Change Log
 
 Newest first. One row per change; keep entries short and name the files.
+
+### 2026-11-13 (evening) — Website audit fixes (not committed — local only)
+Source: "Job Nexus HR — Complete website audit" (13 Nov 2026) + PageSpeed run (mobile 79 / LCP 4.3 s). DB still deferred.
+
+| # | Change | Files |
+|---|---|---|
+| 153 | **Sample jobs for testing without a DB**: 8 labelled sample listings shown only when `DEMO_JOBS=1` (set in `.env.local`, never production); amber "Test mode" note + "Sample listing" badges; sample detail pages are `noindex` and get **no JobPosting JSON-LD**; applying to a sample job sends the email only | `lib/demo-jobs.ts` (new), `jobs/page.tsx`, `jobs/[id]/page.tsx`, `.env.example` |
+| 154 | **Register vs apply** made explicit: jobs list "Apply to a role below, or register once for future roles"; register form "This registers you for future roles — saw a specific job? Apply on that job's page" | `jobs/page.tsx`, `register/page.tsx` |
+| 155 | **Legal text spacing**: "Private Limited(“we”)", "info@…comor", "Private Limitedto" fixed with explicit `{" "}` (JSX dropped the space next to entity-bearing text); built-HTML scan finds no glued words | `privacy`, `terms` |
+| 156 | **Cookie Policy** explains cookie lifetime (2 years) vs Analytics data retention (≤14 months); font line updated | `cookies/page.tsx` |
+| 157 | **Mobile speed**: Google Fonts stylesheet (render-blocking, third-party) replaced by self-hosted `next/font` (IBM Plex Sans/Mono, Caveat) — Lighthouse: render-blocking savings now 0 ms; cookie banner shows immediately without fade (it had become the late LCP element) | `layout.tsx`, `globals.css`, `CookieBanner.tsx` |
+| 158 | **Contrast**: active industry name `text-green` → `text-dark-green` (3.6:1 → AA); Lighthouse accessibility 100 | `home/Industries.tsx` |
+| 159 | **Security headers** (all routes): CSP (self + Google tag/Analytics + EmailJS only, `frame-ancestors 'none'`, `object-src 'none'`), HSTS (2 y, no preload), nosniff, X-Frame-Options DENY, Referrer-Policy, Permissions-Policy; `X-Powered-By` removed. Verified GA4 still loads/collects after consent | `next.config.ts` |
+| 160 | **Form hardening** (no server yet): 3 s minimum fill time (bot submits dropped), 30 s cooldown per browser, `maxLength` on every field, phone pattern on applications; EmailJS template uses escaped `{{ }}` only | `lib/form-guard.ts` (new), 3 forms |
+| 161 | **GA4 events** (no personal data): `phone_click`, `email_click`, `whatsapp_click`, `employer_cta_click`, `candidate_cta_click` (by destination + link text), `contact_form_start`, `employer_form_start`, `employer_form_submit`/`contact_form_submit`, `candidate_register_start/submit`, `job_apply_start/submit`, `generate_lead` (only after a real send), `job_search` (filters used, never typed text) | `lib/track.ts` (new), `Analytics.tsx`, forms |
+| 162 | **Employer lead qualification**: optional "Hiring need" + "Needed by" selects when "I'm hiring" is chosen (sent in the email) | `ContactForm.tsx` |
+| 163 | **Partner route**: footer "Partner with us" → `/contact?type=partnership` (pre-selects Partnership) | `Footer.tsx`, `ContactForm.tsx`, `contact/page.tsx` (Suspense) |
+| 164 | **Payroll vs Workforce Management** wording: payroll = the money side (salaries, PF/ESI/PT, F&F); workforce = the people side (attendance, shift gaps, replacements, grievances) — each page points to the other | `home/Services.tsx`, `lib/services.ts`, `payroll`, `workforce-management` |
+| 165 | **Claims & a11y**: contact strip "Trusted by businesses across India" → "Bengaluru-based team" / "Reply within one business day"; hero ticker copies `aria-hidden` (screen readers read the 12 sectors once) | `contact/page.tsx`, `home/Hero.tsx` |
+| 166 | **Start-here closing blocks aligned**: both halves' "Build a team / Real opportunities" blocks pinned to the column bottom (`lg:mt-auto`) so headings and buttons line up; same rows on both sides (icon, heading, text, pill, button) — left pill "The same team stays after they join."; no-fee pill on its own line; both buttons `rounded-xl`, `border-2`, min-width 19rem | `home/Audience.tsx` |
+| 167 | **Jobs search toolbar**: (1) no double focus box — the global `:focus-visible` outline is suppressed inside `.field-shell` wrappers, which draw one green ring; (2) Industry/Type are a new `FilterSelect` (styled ARIA listbox: rounded popover, selected option ticked, hover/keyboard highlight, ↑/↓/Home/End/Enter/Esc + type-ahead, outside-click close, hidden input so the GET search still works; list scrolls to the selected item; fits 375 px) | `FilterSelect.tsx` (new), `jobs/page.tsx`, `globals.css` |
+| 168 | **Search suggestions while typing** on /jobs Job title + Location (`SuggestInput`, ARIA combobox): popular roles/places when empty, ranked matches while typing (starts-with > word > contains) with the typed part in bold, "Open now" tag on suggestions that match a listed job, clear (×) button, ↑/↓/Enter/Esc (Enter picks, second Enter searches), free text still allowed. Sources: live job titles/locations + `POPULAR_TITLES` / `POPULAR_LOCATIONS`. **Place aliases**: Bengaluru↔Bangalore (also Mysuru/Mysore, Mangaluru/Mangalore, Hubballi/Hubli, Gurugram/Gurgaon, Mumbai/Bombay) in suggestions and in the search itself (`locationVariants`, DB `or(ilike…)` + sample filter) — "Bengaluru" previously returned 0 Bangalore jobs | `SuggestInput.tsx` (new), `lib/job-filters.ts`, `jobs/page.tsx`, `lib/demo-jobs.ts` |
+| 169 | **Live jobs from Valiro (no DB)**: `lib/valiro.ts` reads Job Nexus HR's public Valiro company page (`valiro.in/companies/jobnexus/`) + each job's schema.org JobPosting (server-side `fetch`, cached 30 min, 6 parallel), normalises (role, company, city, area, salary, openings, education, dates), sanitises description HTML, drops expired (`validThrough`), merges duplicate postings (summing openings). 50 Valiro postings → 42 listings / 413 openings on 16 Nov 2026. Sample/demo jobs and `DEMO_JOBS` removed | `lib/valiro.ts` (new), `lib/demo-jobs.ts` (deleted), `.env*` |
+| 170 | **/jobs rebuilt on Valiro data**: `JobCard` (title → our job page; **Apply on Valiro ↗** → the Valiro job with UTM tags), filters Job title / Location (type-ahead) / Role / Company (from live data), result count, "Browse jobs" city/role/combination links, ItemList + Breadcrumb JSON-LD, dynamic title/description with live counts | `jobs/page.tsx`, `components/jobs/JobCard.tsx`, `components/jobs/BrowseJobs.tsx` |
+| 171 | **Job pages `/jobs/[slug]`** (replaces DB `/jobs/[id]`): keyword URL (`picker-job-btm-layout-bengaluru-elastic-run-533`), title "{Role} Job in {Area}, {City} – {Company} \| ₹{pay}/month", full description, work address, how-to-apply steps, details card, Apply on Valiro (×2) + Ask on WhatsApp, similar jobs; **JobPosting JSON-LD** (salary, openings, address, validThrough, TELECOMMUTE for WFH, `directApply:false`) + Breadcrumb; expired/unknown → 404; old slug → 308 to current | `jobs/[slug]/page.tsx`, `lib/seo.ts` |
+| 172 | **SEO landing pages** from live data (404 when empty): `/jobs/in/[city]`, `/jobs/role/[role]`, `/jobs/role/[role]/[city]` — factual intro (openings, companies, areas, pay range), job cards, FAQ (+ FAQPage JSON-LD), ItemList + Breadcrumb. Keyword research (Google India SERPs): "{role} jobs in {city}", "{employer} jobs {area}", "work from home hr recruiter jobs", salary/freshers/10th pass modifiers | `jobs/in/[city]`, `jobs/role/[role]`, `jobs/role/[role]/[city]`, `components/jobs/JobHub.tsx` |
+| 173 | **Sitemap** now async: static pages + every job page + every landing page (101 URLs), revalidated every 30 min. **AI search**: `/llms.txt` is a route — company facts + live openings grouped by city with links (`lib/llms-static.ts`; `public/llms.txt` removed). GA4 `job_apply_click` (job id, role, city) on Valiro links. Candidates page search trimmed to title + location | `sitemap.ts`, `llms.txt/route.ts`, `lib/llms-static.ts`, `Analytics.tsx`, `candidates/page.tsx` |
+| 174 | **Jobs search made forgiving** (found by a 42-case filter test): ignores spaces/hyphens/punctuation ("dmart" = D-Mart, "elasticrun" = Elastic Run); every word must match ("picker mumbai", "dmart supervisor"); short terms (≤3 chars, e.g. "hr", "10th") match only at a word start; per-role everyday keywords (`ROLE_KEYWORDS`: warehouse, cleaning, driver, telecaller, WFH…) so "warehouse" finds Pickers/Loaders/Station Associates. All 42 cases pass (role/company/location alone and combined, aliases, states, remote, empty) | `lib/valiro.ts` |
+| 175 | **Pre-release cross-check**: `/register` had no canonical (inherited "/" — Google would treat it as the home page) → `canonical: /register`. Spec routes/security notes updated for Valiro jobs. Checked: production build + TypeScript OK; all 101 sitemap URLs 200 with description, one H1, valid JSON-LD, JobPosting on job pages, CSP headers, no duplicate titles; consent banner, forms, Apply links, filters (42 cases) and no horizontal scroll at 375 px on key pages | `register/page.tsx`, `spec.md` |
+
+Checked: `tsc` + `eslint` clean; production build OK; on the build at 375 px — 8 sample jobs, filter works, sample detail noindex + no JobPosting, consent box present; all security headers present; GTM + GA collect requests succeed under CSP after Accept; partnership pre-select + employer events fire. Local Lighthouse (noisy Windows CPU): accessibility 100, contrast pass, render-blocking 0 ms.
+
+**Owner decisions (not changed):** BGV — audit says it may no longer be offered; still on the site until confirmed. Intro logo loader holds the page ~2 s (main remaining mobile-LCP cost). Pronto/Elastic Run logo permission. EmailJS dashboard: restrict to jobnexushr.com + set a rate limit. CERT-In 6-hour incident reporting / 180-day logs, MFA on Vercel/GoDaddy/Cloudflare/Google/EmailJS.
 
 ### 2026-11-13 (later) — Legal compliance (legal-checker skill)
 | # | Change | Files |

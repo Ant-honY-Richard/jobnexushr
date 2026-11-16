@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import { CONTACT } from "@/lib/site";
 import { JNIcon } from "@/components/icons/JNIcon";
@@ -209,7 +210,9 @@ export default function ContactPage() {
                   <p className="mt-1 text-[15px] text-ink/70">Fill in the form and we&apos;ll get back to you shortly.</p>
                 </div>
               </div>
-              <ContactForm action={submitContact} types={TYPES} />
+              <Suspense fallback={null}>
+                <ContactForm action={submitContact} types={TYPES} />
+              </Suspense>
             </div>
           </div>
         </div>
@@ -226,7 +229,7 @@ export default function ContactPage() {
               </h2>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink/70">
-              {["Trusted by businesses across India", "People. Process. Progress."].map((t) => (
+              {["Bengaluru-based team", "Reply within one business day"].map((t) => (
                 <span key={t} className="rounded-full border border-ink/10 bg-white px-3 py-1.5">
                   {t}
                 </span>

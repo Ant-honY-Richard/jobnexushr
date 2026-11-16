@@ -66,7 +66,14 @@ export default function CookiesPage() {
                 </table>
               </div>
               <p>
-                Fonts are loaded from Google Fonts, which receives your IP address to deliver them but sets no cookies.
+                <strong>Cookie lifetime vs. data retention:</strong> &ldquo;Lasts&rdquo; is how long the cookie stays
+                in your browser (Google&apos;s default for <code>_ga</code> is 2 years, and it is deleted if you clear
+                cookies or reject analytics). How long Google keeps the reported visit data is a separate setting in our
+                Analytics account — no longer than 14 months, as stated in the{" "}
+                <Link href="/privacy" className={a}>Privacy Policy</Link>.
+              </p>
+              <p>
+                Fonts are served from our own website, so no font request goes to Google.
                 Form messages are delivered by EmailJS when you press send; it sets no cookies.
               </p>
             </>

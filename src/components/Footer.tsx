@@ -13,6 +13,7 @@ const QUICK = [
   { label: "Candidates", href: "/candidates" },
   { label: "Open roles", href: "/jobs" },
   { label: "Register for jobs", href: "/register" },
+  { label: "Partner with us", href: "/contact?type=partnership" },
   { label: "Contact", href: "/contact" },
 ];
 
