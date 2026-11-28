@@ -246,6 +246,7 @@ add the actual when known.
 
 | Date | Item added / changed | Type (one-time / recurring / removal) | Est. ₹ | Actual ₹ | Change Log # in spec.md | Notes |
 |---|---|---|---:|---:|---|---|
+| 2026-11-28 | Production deploy + Search Console (sitemap resubmit, indexing requests) | one-time | 0 | | 222 | Under 1 h; within §2.15 |
 | 2026-11-28 | Search Console 404 alert: diagnosis + Valiro rate-limit fix | one-time | 0 | | 221 | Bug fix, about 1 h, within the §2.15 QA allowance |
 | 2026-11-21 | Paytm added to client logos | one-time | 0 | | 220 | Under 15 min; logo supplied by you |
 | 2026-11-20 | Industries menu card rebuilt in the Services cut-out style | one-time | 0 | | 219 | Under 30 min; image supplied by you |
