@@ -1,188 +1,178 @@
 import { PageHero } from "@/components/PageHero";
-import { SignatureLine } from "@/components/SignatureLine";
-import { CTASection } from "@/components/CTASection";
-import { ServiceFinder } from "@/components/ServiceFinder";
+import { JsonLd } from "@/components/JsonLd";
+import { Eyebrow, FaqList, InWriting, Lead, QuickEnquiry, SectionTitle, Shell } from "@/components/sections";
+import { breadcrumbSchema, pageMeta, webPageSchema } from "@/lib/seo";
+import {
+  BRIEF_NEEDS,
+  EMPLOYER_FAQS,
+  EMPLOYERS_H1_TEXT,
+  EMPLOYERS_INTRO,
+  EMPLOYERS_META,
+  ENGAGEMENT,
+  IN_WRITING_ITEMS,
+  TEAM,
+} from "@/content/services/employers";
 
-export const metadata = {
-  title: "Hire Staff in Bangalore & India | Staffing for Employers | Job Nexus HR",
-  description:
-    "Hiring made simple: permanent recruitment, volume staffing, payroll and compliance for employers across India — with one accountable account manager from brief to deployment.",
-  alternates: { canonical: "/employers" },
-};
+/**
+ * "How to hire through us" — no head keyword. Order: hero → engagement steps (you / us per step) →
+ * what we need at the brief → what you get in writing → who you deal with → FAQs → enquiry.
+ * Service comparison lives on /staffing; this page links there once (FAQ).
+ */
+export const metadata = pageMeta(EMPLOYERS_META);
 
-const JOURNEY = [
-  {
-    code: "01",
-    name: "Tell us",
-    body: "Share the roles, numbers, locations and deadlines. A person reads it — not a ticket system.",
-  },
-  {
-    code: "02",
-    name: "Understand",
-    body: "We confirm the details, ask what went wrong before and agree what success looks like.",
-  },
-  {
-    code: "03",
-    name: "Build",
-    body: "We plan sourcing, screening, start dates, attendance and support — all under one account manager.",
-  },
-  {
-    code: "04",
-    name: "Deploy",
-    body: "Start dates are coordinated, with documents and onboarding in order.",
-  },
-  {
-    code: "05",
-    name: "Support",
-    body: "Payroll, attendance, grievances and escalations — all handled by the same account team.",
-  },
-];
+function Engagement() {
+  return (
+    <Shell tone="dark" id="how-it-works" labelledBy="how-it-works-title">
+      <div className="grid grid-cols-1 gap-y-6 lg:grid-cols-12 lg:gap-x-8">
+        <div className="lg:col-span-7">
+          <Eyebrow dark>Step by step</Eyebrow>
+          <SectionTitle id="how-it-works-title" dark>
+            From the first call to a steady team.
+          </SectionTitle>
+        </div>
+        <Lead dark className="lg:col-span-4 lg:col-start-9 lg:self-end">
+          Six steps. At each one, this is what we ask of you and what we do in return.
+        </Lead>
+      </div>
+      <div className="mt-10 hidden grid-cols-12 gap-x-8 border-b border-off-white/40 pb-3 font-label text-[12px] text-off-white/60 md:grid lg:mt-14">
+        <span className="col-span-4">Step</span>
+        <span className="col-span-4">What you do</span>
+        <span className="col-span-4">What we do</span>
+      </div>
+      <ol className="mt-8 border-t border-off-white/40 md:mt-0 md:border-t-0">
+        {ENGAGEMENT.map((s, i) => (
+          <li key={s.title} className="grid grid-cols-1 gap-y-3 border-b border-off-white/15 py-7 md:grid-cols-12 md:gap-x-8 lg:py-9">
+            <div className="flex items-baseline gap-4 md:col-span-4">
+              <span className="editorial text-[clamp(2rem,4vw,3.2rem)] leading-[0.85] tracking-[-0.05em] text-green">{i + 1}</span>
+              <h3 className="text-[19px] font-semibold leading-snug tracking-[-0.015em] text-off-white lg:text-[22px]">{s.title}</h3>
+            </div>
+            <p className="text-[15px] leading-relaxed text-off-white/70 md:col-span-4">
+              <span className="mb-1 block font-label text-[12px] text-off-white/50 md:hidden">You</span>
+              {s.you}
+            </p>
+            <p className="text-[15px] leading-relaxed text-off-white/90 md:col-span-4">
+              <span className="mb-1 block font-label text-[12px] text-green md:hidden">Us</span>
+              {s.us}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </Shell>
+  );
+}
 
-const NEEDS = [
-  {
-    code: "01",
-    name: "Understanding",
-    body: "We understand the role before we send anyone. Your brief is captured, not guessed.",
-  },
-  {
-    code: "02",
-    name: "Consistency",
-    body: "Your account doesn't restart when people change. Same contact, same history.",
-  },
-  {
-    code: "03",
-    name: "Responsiveness",
-    body: "When your needs change, we adjust quickly — without paperwork getting in the way.",
-  },
-  {
-    code: "04",
-    name: "Accountability",
-    body: "We tell you what we can fill — and what we can't. Honesty comes first.",
-  },
-  {
-    code: "05",
-    name: "Continuity",
-    body: "We aim for a long relationship, not a one-off placement.",
-  },
-];
+function BriefList({ title, items, strong }: { title: string; items: string[]; strong?: boolean }) {
+  return (
+    <div className={`border bg-white p-6 sm:p-8 ${strong ? "border-green" : "border-rule"}`}>
+      <h3 className="text-[17px] font-semibold tracking-[-0.01em] text-ink">{title}</h3>
+      <ul className="mt-4 border-t border-rule">
+        {items.map((it) => (
+          <li key={it} className="flex gap-3 border-b border-rule py-3 text-[15px] leading-snug text-ink/85">
+            <span aria-hidden className="mt-2.5 h-px w-4 shrink-0 bg-green" />
+            {it}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function BriefNeeds() {
+  return (
+    <Shell id="brief" labelledBy="brief-title">
+      <div className="grid grid-cols-1 gap-y-10 lg:grid-cols-12 lg:gap-x-8">
+        <div className="lg:col-span-4">
+          <Eyebrow>At the brief</Eyebrow>
+          <SectionTitle id="brief-title">
+            What we need from you.
+          </SectionTitle>
+          <Lead className="mt-6">
+            Keeping people starts with telling them the truth about the job, and that starts with your brief. Bring what you have; we fill the gaps together.
+          </Lead>
+        </div>
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:col-span-8">
+          <BriefList title="To get started" items={BRIEF_NEEDS.must} strong />
+          <BriefList title="Helpful if you have it" items={BRIEF_NEEDS.helpful} />
+        </div>
+      </div>
+    </Shell>
+  );
+}
+
+function Team() {
+  return (
+    <Shell id="who-you-deal-with" labelledBy="team-title" rule>
+      <div className="grid grid-cols-1 gap-y-6 lg:grid-cols-12 lg:gap-x-8">
+        <div className="lg:col-span-6">
+          <Eyebrow>Who you deal with</Eyebrow>
+          <SectionTitle id="team-title">
+            One person to call, a team behind them.
+          </SectionTitle>
+        </div>
+        <Lead className="lg:col-span-5 lg:col-start-8 lg:self-end">
+          You speak to your account manager. They bring in whoever else is needed, so you never have to explain the same thing twice.
+        </Lead>
+      </div>
+      <ul className="mt-10 grid grid-cols-1 gap-px border border-rule bg-rule sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">
+        {TEAM.map((t, i) => (
+          <li key={t.title} className={`p-6 lg:p-8 ${i === 0 ? "bg-[#EEF5F1]" : "bg-off-white"}`}>
+            <span className="font-label text-[13px] text-dark-green">{i === 0 ? "Your contact" : "Behind them"}</span>
+            <h3 className="editorial mt-3 text-[1.5rem] leading-[1.08] tracking-[-0.025em] text-ink">{t.title}</h3>
+            <p className="mt-2 text-[15px] leading-relaxed text-ink/75">{t.body}</p>
+          </li>
+        ))}
+      </ul>
+    </Shell>
+  );
+}
 
 export default function EmployersPage() {
   return (
     <>
+      <JsonLd
+        data={[
+          webPageSchema({ name: EMPLOYERS_H1_TEXT, description: EMPLOYERS_META.description, path: EMPLOYERS_META.path }),
+          breadcrumbSchema([
+            { name: "Home", path: "" },
+            { name: "For employers", path: "/employers" },
+          ]),
+        ]}
+      />
       <PageHero
-        index="/ For Employers"
+        index="For employers"
         label="For employers"
+        crumbs={[{ label: "For employers" }]}
         title={
           <>
-            Hiring made simple.
-            <br />
-            <span className="text-green">Support that stays.</span>
+            How to hire through Job Nexus HR.
           </>
         }
-        description="For businesses that need dependable people — one specialist or a full site — and a partner who stays accountable after they start."
-        visual={{ asset: "page-employers", icon: "employer", label: "For Employers" }}
+        description={EMPLOYERS_INTRO}
+        visual={{ asset: "page-employers", icon: "employer", label: "For employers" }}
+        cta={{ href: "#enquiry", label: "Tell us what you need" }}
       />
-
-      {/* Journey */}
-      <section className="bg-off-white py-14 lg:py-24 border-t border-rule overflow-hidden">
-        <div className="mx-auto px-6 lg:px-10" style={{ maxWidth: "1480px" }}>
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted mb-4">
-            / Employer journey
-          </p>
-          <h2 className="editorial text-[clamp(2rem,4.5vw,4rem)] leading-[1] tracking-[-0.035em] text-ink max-w-4xl mb-10">
-            How we work with
-            <br />
-            <span className="text-green">your team.</span>
-          </h2>
-
-          <div className="relative">
-            <div className="absolute left-0 right-0 top-8 h-px bg-rule hidden lg:block" />
-            <SignatureLine className="absolute left-0 right-0 top-8 hidden lg:block" />
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-y-12 gap-x-6">
-              {JOURNEY.map((s) => (
-                <article
-                  key={s.code}
-                  className="relative border border-rule bg-off-white p-6 lg:p-8 hover:border-green transition-colors duration-500"
-                >
-                  <div className="flex items-center gap-3 mb-5">
-                    <span className="w-3 h-3 rounded-full bg-off-white border border-green" />
-                    <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
-                      {s.code}
-                    </span>
-                  </div>
-                  <h3 className="editorial text-2xl lg:text-xl xl:text-3xl text-ink leading-tight tracking-[-0.03em] mb-3">
-                    {s.name}
-                  </h3>
-                  <p className="text-[13px] leading-relaxed text-muted">
-                    {s.body}
-                  </p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <ServiceFinder
-        title={
+      <Engagement />
+      <BriefNeeds />
+      <InWriting
+        heading={
           <>
-            Start from
-            <br />
-            <span className="text-green">your situation.</span>
+            What you get in writing.
           </>
         }
-        intro="Choose the line that sounds most like your situation. Services can be combined, and you keep one account manager either way."
+        intro="Before anyone starts, these are set out in a proposal and a contract signed by both sides."
+        items={IN_WRITING_ITEMS}
+        note="Where people will be on the Job Nexus HR payroll, our company registrations and licence status are shared with you during onboarding."
       />
-
-      {/* Needs */}
-      <section className="bg-ink text-off-white py-14 lg:py-24 border-t border-rule">
-        <div className="mx-auto px-6 lg:px-10" style={{ maxWidth: "1480px" }}>
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-off-white/50 mb-4">
-            / Our commitments
-          </p>
-          <h2 className="editorial text-[clamp(2rem,5vw,4.5rem)] leading-[0.98] tracking-[-0.035em] text-off-white max-w-4xl mb-10">
-            What you can
-            <br />
-            <span className="text-green">expect from us.</span>
-          </h2>
-
-          <div className="space-y-px bg-off-white/15">
-            {NEEDS.map((n) => (
-              <div
-                key={n.code}
-                className="group grid grid-cols-12 gap-6 items-baseline bg-ink p-8 lg:p-10 hover:bg-off-white/[0.03] transition-colors duration-500"
-              >
-                <div className="col-span-2 lg:col-span-1">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-green">
-                    {n.code}
-                  </span>
-                </div>
-                <div className="col-span-10 lg:col-span-3">
-                  <h3 className="editorial text-[clamp(1.4rem,2.4vw,2rem)] leading-tight tracking-[-0.025em] text-off-white group-hover:text-green transition-colors duration-500">
-                    {n.name}
-                  </h3>
-                </div>
-                <div className="col-span-12 lg:col-span-7 lg:col-start-5">
-                  <p className="text-[14px] leading-relaxed text-off-white/70 max-w-2xl">
-                    {n.body}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-        </div>
-      </section>
-
-      <CTASection
-        title="Tell us what you need."
-        subtitle="We'll tell you how we'd handle it — honestly, even if we can't."
-        primaryLabel="Tell us what you need"
-        secondaryHref="/staffing"
-        secondaryLabel="See our services"
-        tone="light"
+      <Team />
+      <FaqList
+        heading={
+          <>
+            Before you get in touch.
+          </>
+        }
+        items={EMPLOYER_FAQS}
       />
+      <QuickEnquiry page="/employers" />
     </>
   );
 }

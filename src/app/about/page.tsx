@@ -1,12 +1,31 @@
 import { PageHero } from "@/components/PageHero";
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { JsonLd } from "@/components/JsonLd";
+import { breadcrumbSchema, pageMeta, webPageSchema } from "@/lib/seo";
+import { CONTACT, LEGAL, NO_FEE } from "@/lib/site";
+import { SERVICES } from "@/lib/services";
 
-export const metadata = {
-  title: "About Job Nexus HR | Recruitment & Staffing Company, Bangalore",
+export const metadata = pageMeta({
+  title: "About Job Nexus HR | Recruitment Company in India",
   description:
-    "Job Nexus HR is a Bangalore recruitment and staffing company built on continuity, accountability and people — one account manager per client, from first brief to long after day one.",
-  alternates: { canonical: "/about" },
-};
+    "Job Nexus HR is a recruitment and staffing company serving employers across India from Bengaluru, with one account manager per client from brief to day one.",
+  path: "/about",
+});
+
+
+const GLANCE: { label: string; value: ReactNode }[] = [
+  { label: "Legal name", value: LEGAL.entityName },
+  { label: "Company type", value: `Private limited company${LEGAL.cin ? `, CIN ${LEGAL.cin}` : ""}` },
+  { label: "Founded", value: "2026" },
+  { label: "Head office", value: "Bengaluru, Karnataka" },
+  { label: "Where we work", value: "With employers across India" },
+  { label: "What we do", value: SERVICES.map((s) => s.name).join(", ") },
+  { label: "Focus industries", value: "Warehousing and logistics, e-commerce and quick-commerce, retail" },
+  { label: "Job seekers", value: NO_FEE },
+  { label: "Phone", value: <a href={`tel:${CONTACT.tel}`} className="underline decoration-green/50 underline-offset-4">{CONTACT.phone}</a> },
+  { label: "Email", value: <a href={`mailto:${CONTACT.email}`} className="underline decoration-green/50 underline-offset-4">{CONTACT.email}</a> },
+];
 
 const TIMELINE = [
   {
@@ -38,14 +57,20 @@ const TIMELINE = [
 export default function AboutPage() {
   return (
     <>
+      <JsonLd
+        data={[
+          webPageSchema({ name: "About Job Nexus HR", description: metadata.description as string, path: "/about", type: "AboutPage", dateModified: "2026-11-20" }),
+          breadcrumbSchema([{ name: "Home", path: "/" }, { name: "About", path: "/about" }]),
+        ]}
+      />
       <PageHero
-        index="/ About"
+        index="About"
         label="Job Nexus HR"
         title={
           <>
             Nobody here
             <br />
-            is <span className="text-green">disposable.</span>
+            is disposable.
           </>
         }
         description={
@@ -58,17 +83,36 @@ export default function AboutPage() {
         visual={{ asset: "page-about", icon: "nexus", label: "About Us" }}
       />
 
+      {/* At a glance (GEO/AEO, 2026-11-20): the plain facts answer engines quote. Every line is verifiable. */}
+      <section aria-labelledby="glance-title" className="bg-off-white py-14 lg:py-20 border-t border-rule">
+        <div className="mx-auto px-6 lg:px-10" style={{ maxWidth: "1480px" }}>
+          <div className="grid grid-cols-1 gap-y-8 lg:grid-cols-12 lg:gap-x-8">
+            <h2 id="glance-title" className="editorial text-[clamp(1.75rem,3vw,2.5rem)] text-ink lg:col-span-4">
+              Job Nexus HR at a glance
+            </h2>
+            <dl className="grid grid-cols-1 border-t border-ink/80 sm:grid-cols-2 lg:col-span-8">
+              {GLANCE.map((g) => (
+                <div key={g.label} className="border-b border-rule py-4 sm:pr-6">
+                  <dt className="font-label text-[14px] text-muted">{g.label}</dt>
+                  <dd className="mt-1 text-[16px] leading-snug text-ink">{g.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </section>
+
       <section className="bg-off-white py-14 lg:py-24 border-t border-rule">
         <div className="mx-auto px-6 lg:px-10" style={{ maxWidth: "1480px" }}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-16">
             <div className="lg:col-span-3">
               <div className="lg:sticky lg:top-32">
-                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted mb-4">
+                <p className="font-label text-[13px] text-muted mb-4">
                   The story
                 </p>
-                <p className="editorial text-[clamp(1.5rem,2.5vw,2rem)] tracking-[-0.03em] text-ink leading-tight">
+                <h2 className="editorial text-[clamp(1.5rem,2.5vw,2rem)] tracking-[-0.03em] text-ink leading-tight">
                   We sell continuity. People are how we deliver it.
-                </p>
+                </h2>
               </div>
             </div>
 
@@ -76,7 +120,7 @@ export default function AboutPage() {
               {TIMELINE.map((t) => (
                 <article key={t.code} className="border-t border-rule pt-10">
                   <div className="flex items-baseline justify-between mb-6">
-                    <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-green">
+                    <span className="font-label text-[13px] text-green">
                       {t.code} / {t.label}
                     </span>
                     <span className="editorial text-[2.5rem] leading-none tracking-[-0.04em] text-ink/10">
@@ -99,13 +143,13 @@ export default function AboutPage() {
       {/* Values */}
       <section className="bg-ink text-off-white py-14 lg:py-24 border-t border-rule">
         <div className="mx-auto px-6 lg:px-10" style={{ maxWidth: "1480px" }}>
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-off-white/50 mb-4">
-            / Principles
+          <p className="font-label text-[13px] text-off-white/50 mb-4">
+            Principles
           </p>
           <h2 className="editorial text-[clamp(2rem,5vw,4.5rem)] leading-[0.98] tracking-[-0.035em] text-off-white max-w-4xl mb-10">
             What we hold ourselves to,
             <br />
-            <span className="text-green">every day.</span>
+            every day.
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-off-white/15">
@@ -133,7 +177,7 @@ export default function AboutPage() {
             ].map((p) => (
               <div key={p.code} className="bg-ink p-8 lg:p-12">
                 <div className="flex items-baseline justify-between mb-6">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-green">
+                  <span className="font-label text-[13px] text-green">
                     {p.code}
                   </span>
                   </div>
@@ -157,7 +201,7 @@ export default function AboutPage() {
               <h3 className="editorial text-[clamp(2rem,4.5vw,4rem)] leading-[1] tracking-[-0.035em] text-ink">
                 Ready to meet
                 <br />
-                <span className="text-green">your account manager?</span>
+                your account manager?
               </h3>
               <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-muted">
                 Tell us about the roles you need to fill. One person will take it from there — and stay with
@@ -167,7 +211,7 @@ export default function AboutPage() {
             <Link
               href="/contact"
               data-cursor="cta"
-              className="group inline-flex items-center gap-4 bg-ink text-off-white border border-ink hover:bg-green hover:text-ink hover:border-green px-6 py-4 font-mono text-[11px] uppercase tracking-[0.18em] transition-all duration-500"
+              className="group inline-flex items-center gap-4 bg-ink text-off-white border border-ink hover:bg-green hover:text-ink hover:border-green px-6 py-4 text-[15px] font-medium transition-all duration-500"
             >
               Tell us what you need <span className="btn-arrow">→</span>
             </Link>

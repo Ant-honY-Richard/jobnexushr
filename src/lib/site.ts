@@ -8,7 +8,10 @@ export const CONTACT = {
   email: "info@jobnexushr.com",
   phone: "+91 96061 97196",
   tel: "+919606197196",
-  city: "Bangalore, India",
+  /** Head office city. We serve employers across India from here. */
+  city: "Bengaluru, India",
+  /** One-line service area, shown next to the head office. */
+  serviceArea: "Bengaluru head office, serving all of India",
   /** WhatsApp number in international format, digits only (used for wa.me links). Assumed to be the
    *  same business number — change here if WhatsApp runs on a different number. */
   whatsapp: "919606197196",
@@ -25,6 +28,8 @@ export const whatsappLink = (text: string) =>
 export const SOCIAL = {
   linkedin: "https://www.linkedin.com/company/jobnexushr/",
   instagram: "https://www.instagram.com/jobnexushr/",
+  /** Company page on Valiro, where every job is posted and applied for. */
+  valiro: "https://valiro.in/companies/jobnexus/",
 };
 
 /** Google Analytics 4 tag ID (property "Job Nexus HR Website", stream 16333979074). Env var overrides; set it to "" to turn analytics off. */

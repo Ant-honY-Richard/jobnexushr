@@ -33,9 +33,28 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Build directory is configurable so a verification build (NEXT_DIST_DIR=.next-verify) never touches
+  // the .next folder a running `next dev` is using.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // sitemap.xml is ISR (30 min) but `next start` serves metadata routes with max-age=0; give shared
+      // caches/CDNs the same 30-minute window as the job pages (matches /llms.txt).
+      { source: "/sitemap.xml", headers: [{ key: "Cache-Control", value: "public, max-age=0, s-maxage=1800, stale-while-revalidate=3600" }] },
+    ];
+  },
+  // /jobs with a search filter → the dynamic /jobs/search route (query string is passed through).
+  // Plain /jobs (and /jobs?utm_…) stays a cached ISR page.
+  async rewrites() {
+    return {
+      beforeFiles: ["q", "location", "role", "company"].map((key) => ({
+        source: "/jobs",
+        has: [{ type: "query" as const, key }],
+        destination: "/jobs/search",
+      })),
+    };
   },
 };
 

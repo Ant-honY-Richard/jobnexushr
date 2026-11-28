@@ -35,13 +35,13 @@ export function SectionHeader({
         className={`flex items-center gap-3 ${align === "center" ? "justify-center" : ""}`}
       >
         {index && (
-          <span className={`font-mono text-[11px] tracking-[0.18em] ${dark ? "text-off-white/50" : "text-muted"}`}>
+          <span className={`font-label text-[13px] ${dark ? "text-off-white/50" : "text-muted"}`}>
             {index}
           </span>
         )}
         {index && <span className={`h-px w-8 ${dark ? "bg-off-white/20" : "bg-rule"}`} />}
         {label && (
-          <span className={`font-mono text-[11px] uppercase tracking-[0.18em] ${dark ? "text-off-white/50" : "text-muted"}`}>
+          <span className={`font-label text-[13px] ${dark ? "text-off-white/50" : "text-muted"}`}>
             {label}
           </span>
         )}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { usePresence } from "@/lib/use-presence";
 import { whatsappLink } from "@/lib/site";
 
 /** WhatsApp glyph (speech bubble with handset), drawn for this site. */
@@ -34,6 +34,7 @@ const OPTIONS = [
 export function WhatsAppButton() {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const { mounted, closing } = usePresence(open, 200);
 
   useEffect(() => {
     if (!open) return;
@@ -49,15 +50,11 @@ export function WhatsAppButton() {
 
   return (
     <div ref={ref} className="fixed bottom-4 right-4 z-30 sm:bottom-6 sm:right-6">
-      <AnimatePresence>
-        {open && (
-          <motion.div
+      {mounted && (
+          <div
             id="wa-menu"
-            initial={{ opacity: 0, y: 10, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.96 }}
-            transition={{ duration: 0.2 }}
-            className="absolute bottom-[4.5rem] right-0 w-[min(18rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-[0_24px_60px_-24px_rgba(4,46,39,0.55)]"
+            data-closing={closing ? "" : undefined}
+            className="jn-pop absolute bottom-[4.5rem] right-0 w-[min(18rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-[0_24px_60px_-24px_rgba(4,46,39,0.55)]"
           >
             <p className="bg-[#0b5c43] px-4 py-3 text-[14px] font-semibold text-white">Chat with us on WhatsApp</p>
             <ul className="p-2">
@@ -79,9 +76,8 @@ export function WhatsAppButton() {
                 </li>
               ))}
             </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+      )}
 
       <button
         type="button"

@@ -68,7 +68,7 @@ export function JobApplicationForm({ jobId, jobTitle = "", action }: JobApplicat
   if (submitted) {
     return (
       <div role="status" className="border border-green p-6 bg-green/5">
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-green mb-2">
+        <p className="font-label text-[13px] text-green mb-2">
           Application received
         </p>
         <p className="editorial text-xl text-ink leading-tight">
@@ -86,25 +86,25 @@ export function JobApplicationForm({ jobId, jobTitle = "", action }: JobApplicat
       {/* Honeypot: hidden from people; bots that fill it are dropped silently */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
       <div>
-        <label htmlFor="apply-fullName" className="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-2">
+        <label htmlFor="apply-fullName" className="block font-label text-[12px] text-muted mb-2">
           Full name <span aria-hidden className="text-dark-green">*</span>
         </label>
         <input required maxLength={100} autoComplete="name" id="apply-fullName" name="fullName" className="field-input" />
       </div>
       <div>
-        <label htmlFor="apply-email" className="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-2">
+        <label htmlFor="apply-email" className="block font-label text-[12px] text-muted mb-2">
           Email <span aria-hidden className="text-dark-green">*</span>
         </label>
         <input required maxLength={200} autoComplete="email" type="email" id="apply-email" name="email" className="field-input" />
       </div>
       <div>
-        <label htmlFor="apply-phone" className="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-2">
+        <label htmlFor="apply-phone" className="block font-label text-[12px] text-muted mb-2">
           Phone <span aria-hidden className="text-dark-green">*</span>
         </label>
         <input required maxLength={20} pattern="[0-9+ ()-]{10,20}" autoComplete="tel" type="tel" id="apply-phone" name="phone" className="field-input" />
       </div>
       <div>
-        <label htmlFor="apply-experience" className="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-2">
+        <label htmlFor="apply-experience" className="block font-label text-[12px] text-muted mb-2">
           Experience (optional)
         </label>
         <input
@@ -114,7 +114,7 @@ export function JobApplicationForm({ jobId, jobTitle = "", action }: JobApplicat
         />
       </div>
       <div>
-        <label htmlFor="apply-coverNote" className="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-2">
+        <label htmlFor="apply-coverNote" className="block font-label text-[12px] text-muted mb-2">
           Note (optional)
         </label>
         <textarea id="apply-coverNote" name="coverNote" rows={3} maxLength={2000} className="field-input resize-none" />
@@ -133,7 +133,7 @@ export function JobApplicationForm({ jobId, jobTitle = "", action }: JobApplicat
         disabled={pending}
         aria-busy={pending}
         data-cursor="cta"
-        className="w-full bg-ink text-off-white border border-ink hover:bg-green hover:text-ink hover:border-green px-5 py-4 font-mono text-[11px] uppercase tracking-[0.18em] transition-all duration-500 disabled:opacity-50"
+        className="w-full bg-ink text-off-white border border-ink hover:bg-green hover:text-ink hover:border-green px-5 py-4 text-[15px] font-medium transition-all duration-500 disabled:opacity-50"
       >
         {pending ? "Sending…" : "Submit application →"}
       </button>

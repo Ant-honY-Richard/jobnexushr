@@ -105,7 +105,7 @@ export function RegisterForm() {
         </div>
         <div>
           <label htmlFor="reg-city" className={label}>City<Req /></label>
-          <input id="reg-city" name="city" required maxLength={80} autoComplete="address-level2" placeholder="e.g. Bangalore" className={field} />
+          <input id="reg-city" name="city" required maxLength={80} autoComplete="address-level2" placeholder="e.g. Bengaluru, Pune" className={field} />
         </div>
         <div>
           <label htmlFor="reg-type" className={label}>Job you want<Req /></label>

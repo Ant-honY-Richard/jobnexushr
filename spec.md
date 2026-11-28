@@ -5,7 +5,7 @@
 > **After every change:** add a row to the [Change Log](#7-change-log), update the relevant
 > section, and add/adjust the matching row in [`PRICING.md`](PRICING.md).
 
-Last updated: 2026-11-13 (SEO, structured data, GA4 + Search Console; contact page redesign before it)
+Last updated: 2026-11-17 (full redesign + SEO programme — see §7 #176–195 and `docs/seo/`)
 
 ---
 
@@ -23,7 +23,8 @@ rules, animated reveals, custom JN line icons and hero-style chamfer-framed visu
 | Styling | Tailwind CSS 4.1 (`@theme inline` in `globals.css`) + a few custom classes |
 | Animation | `motion` 13 (`motion/react`) |
 | Database | PostgreSQL via Drizzle ORM (`drizzle-orm`, `pg`) — contact + jobs only |
-| Fonts | IBM Plex Sans + IBM Plex Mono (Google Fonts `<link>` in `layout.tsx`) |
+| SEO files | `robots.ts`, `sitemap.ts` (lastmod), `llms.txt` + `llms-full.txt`, `manifest.ts`, `/.well-known/security.txt`; plan and status in `docs/seo/11` |
+| Fonts | IBM Plex Sans (text + headlines) + IBM Plex Sans Condensed (labels, figures, hiring board), self-hosted via `next/font` in `layout.tsx`. Plex Mono removed 2026-11-20 |
 | Package manager | pnpm (lockfile present) — `npm`/`npx` also work |
 
 ### Commands
@@ -55,28 +56,36 @@ npx tsx scripts/seed.ts     # insert 4 sample jobs (needs DATABASE_URL)
 
 | Route | File | Type | Notes |
 |---|---|---|---|
-| `/` | `src/app/page.tsx` | static | Composes 13 home sections (see §4.2) |
+| `/` | `src/app/page.tsx` | ISR 30 min | 12 home sections, all server-rendered (see §4.2); the hiring board reads the live job feed. Primary keyword "pan-India staffing / staffing company in India" |
 | `/about` | `src/app/about/page.tsx` | static | 4-step story timeline + 4 principles |
-| `/staffing` | `src/app/staffing/page.tsx` | static | Editorial index of the 6 services (data from `lib/services.ts`); each row links to its page |
-| `/staffing/[slug]` | `src/app/staffing/[slug]/page.tsx` | SSG | slugs: `permanent-recruitment`, `volume-staffing`, `compliance`, `bgv`. Page copy + `layout` (process/phases/ledger/cycle) in the `SERVICES` object in that file; name/icon/promise from `lib/services.ts` |
-| `/industries` | `src/app/industries/page.tsx` | static | 24 industries, `INDUSTRIES` array (3-column card grid) |
-| `/workforce-management` | `src/app/workforce-management/page.tsx` | static | 6 lifecycle stages + 6 modules |
-| `/payroll` | `src/app/payroll/page.tsx` | static | 4-step monthly `CYCLE` + 6-item scope table |
-| `/employers` | `src/app/employers/page.tsx` | static | 5-step journey + `ServiceFinder` + 5 commitments |
-| `/jobs/[slug]`, `/jobs/in/[city]`, `/jobs/role/[role]`, `/jobs/role/[role]/[city]` | `src/app/jobs/…` | ISR 30 min | Live Valiro job pages + SEO landing pages (see §7 #169–173) |
+| `/staffing` | `src/app/staffing/page.tsx` | static | Services hub, primary keyword "manpower consultancy in Bangalore"; copy in `content/services/staffing-hub.tsx` |
+| `/staffing/contract-staffing`, `/staffing/volume-staffing`, `/staffing/permanent-recruitment`, `/staffing/compliance` | `src/app/staffing/<slug>/page.tsx` | static | Deep service pages: `<DeepPage content={…}/>` with copy in `src/content/services/<slug>.tsx` (§4.3). Contract staffing also covers temporary + seasonal staffing |
+| `/staffing/[slug]` | `src/app/staffing/[slug]/page.tsx` | — | Only retired slugs: `bgv` → **308** `/staffing` (BGV is now a step inside hiring, owner 2026-11-17); anything else 404 |
+| `/industries` | `src/app/industries/page.tsx` | static | Hub: the 3 industry pages + "other sectors we recruit for" list, FAQs, enquiry |
+| `/industries/warehousing-logistics`, `/industries/ecommerce-quick-commerce`, `/industries/retail` | `src/app/industries/<slug>/page.tsx` | ISR 30 min | Deep industry pages (copy in `src/content/industries/`), each with up to 4 live openings from Valiro matched by `lib/industries.ts`; block hidden when none |
+| `/workforce-management` | `src/app/workforce-management/page.tsx` | static | Deep page, "manpower outsourcing", carries the retention positioning |
+| `/payroll` | `src/app/payroll/page.tsx` | static | Deep page: managed payroll + third-party payroll section (`#third-party-payroll`) + monthly cycle |
+| `/employers` | `src/app/employers/page.tsx` | static | "How to hire through us", no head keyword |
+| `/insights`, `/insights/[slug]` | `src/app/insights/…` | static | Article hub + 6 launch articles (data in `lib/insights.ts`, bodies in `components/insights/articles/`); each ends with QuickEnquiry |
+| `/jobs/[slug]`, `/jobs/in/[city]`, `/jobs/role/[role]`, `/jobs/role/[role]/[city]` | `src/app/jobs/…` | ISR 30 min (via `generateStaticParams`) | Live Valiro job pages + SEO landing pages. Role+city hubs need ≥ 2 listings, else 404 |
+| `/jobs/search` | `src/app/jobs/search/page.tsx` | dynamic, noindex | `/jobs?q=…` etc. are rewritten here (`next.config.ts`) so plain `/jobs` stays cached |
 | `/llms.txt` | `src/app/llms.txt/route.ts` | ISR 30 min | AI-assistant summary + current openings |
 | `/register` | `src/app/register/page.tsx` | static | Candidate registration (30s form via EmailJS, no-fee promise, WhatsApp alternative) |
 | `/candidates` | `src/app/candidates/page.tsx` | static | Job-search form (GET → `/jobs`, filters from `lib/job-filters.ts`) + "After you apply" + 6 candidate services |
-| `/jobs` | `src/app/jobs/page.tsx` | dynamic | Reads `jobs` table; **filters work** via `?q=&location=&industry=&type=` |
+| `/jobs` | `src/app/jobs/page.tsx` | ISR 30 min | Live Valiro listing; filtered requests go to `/jobs/search` |
 | `/contact` | `src/app/contact/page.tsx` | dynamic | Custom hero (no PageHero): sticky left column (contact cards + office photo card), form card (server action), "What happens next" progress track |
 | `/privacy`, `/terms`, `/cookies` | `src/app/{privacy,terms,cookies}/page.tsx` | static | Full legal pages (DPDP-style privacy notice with Grievance Officer, terms under Indian law, cookie table) through `LegalPage`; owner facts come from `LEGAL` in `lib/site.ts` |
 | `/api/health` | `src/app/api/health/route.ts` | dynamic | `{ok:true}` / 500 if DB unreachable |
 | `/robots.txt`, `/sitemap.xml` | `src/app/robots.ts`, `sitemap.ts` | generated | Uses `SITE_URL`; robots explicitly allows AI crawlers (GPTBot, ClaudeBot, PerplexityBot, Google-Extended…) |
-| `/llms.txt` | `public/llms.txt` | static | Plain-text company summary for AI search tools — keep services/contact in sync with the site |
 | `/google57be15b428bba9bc.html` | `public/` | static | Google Search Console ownership file — do not remove |
-| 404 | `src/app/not-found.tsx` | — | Custom |
+| `/83e5ba4f9017c85bf254ea3da93277da.txt` | `public/` | static | IndexNow key file — keep; used by `scripts/indexnow.mjs` |
+| 404 | `src/app/not-found.tsx` | — | Custom; one `noindex`, no canonical (`NOT_FOUND_META` in `lib/seo.ts`) |
 
-**Adding a static route to the sitemap:** append it to `ROUTES` in `src/app/sitemap.ts`.
+**Sitemap:** services, industry pages and insights are generated from `lib/services.ts`, `lib/industries.ts`
+and `lib/insights.ts` — add the data entry and the URL appears. Other static pages: `ROUTES` in `src/app/sitemap.ts`.
+
+**SEO docs:** research, plan, roadmap and QA live in `docs/seo/` (01 audit → 08 QA). Read `05-master-plan.md`
+before changing page targeting; it records the owner decisions and one-keyword-per-page map.
 
 ---
 
@@ -85,19 +94,21 @@ npx tsx scripts/seed.ts     # insert 4 sample jobs (needs DATABASE_URL)
 | Token | Value | Tailwind |
 |---|---|---|
 | Green (brand) | `#0E956A` | `text-green`, `bg-green`, `border-green` |
-| Ink (near-black) | `#15160E` | `text-ink`, `bg-ink` |
+| Ink (green-black, 2026-11-20; was `#15160E`) | `#10221C` | `text-ink`, `bg-ink` |
 | Dark green | `#0A6E4F` | `text-dark-green` |
 | Forest (header CTA) | `#042E27` | `bg-forest`, `border-forest` |
 | Off-white (page bg) | `#FAF9F7` | `bg-off-white`, `text-off-white` |
 | Muted text | `#5B5D54` | `text-muted` |
-| Rules | `rgba(21,22,14,.12)` / `.24` | `border-rule`, `border-rule-strong` |
+| Rules | `rgba(16,34,28,.12)` / `.24` | `border-rule`, `border-rule-strong` |
+| Signal amber (hiring board "live" mark only) | `#E9A23B` | inline |
 
 **Layout convention:** every section is `mx-auto px-6 lg:px-10` with `style={{maxWidth:"1480px"}}`;
 vertical padding **`py-14 lg:py-24`** (tightened 2026-11-05 from `py-24 lg:py-40`); heading → content gap
 `mt-10 lg:mt-14`; side paragraphs next to a heading `lg:pt-16`. Don't reintroduce the old large values.
 
-**Custom classes:** `.editorial` (headline style), `.font-mono` (label style, used with
-`text-[10–12px] uppercase tracking-[0.18em]`), `.field-input` (underline form field; 16px font on
+**Custom classes:** `.editorial` (headline style: Plex Sans 500, −0.032em, line-height 1.02, balanced wrap),
+`.font-label` (labels and figures: Plex Sans Condensed 500, tabular numbers, **sentence case, never uppercase or
+tracked**; `.font-mono` is a legacy alias), `.field-input` (underline form field; 16px font on
 <768px to stop iOS zoom), `.link-underline`, `.btn-arrow`, `.no-scrollbar`, `.marquee-track`,
 `.workforce-strip`, `.orbit-rotate`, `.cursor-dot/.cursor-ring` (hidden on touch and <1024px).
 
@@ -119,11 +130,16 @@ which the CSS maps to dark green on light surfaces); `#0E956A` is for headlines/
 and anything on dark. Reduced motion is honoured: loops stop in CSS and motion entrances are skipped by
 `MotionProvider`. Don't put a `data-cursor-label` on something that isn't a link or button.
 
+**Design refresh rules (2026-11-20, #210):** no "/ " slash eyebrows, no mono uppercase labels, no one-phrase green
+accent inside headlines (headlines are one colour), no "→" appended to link or button text, no middle-dot meta strings
+in new work. Eyebrows (`Eyebrow` in `sections/Shell.tsx`) only where they add information; the home page has none.
+Numbered markers only for real sequences (How it works). One dark section per page where possible.
+
 **Button patterns (copy these, don't invent new ones):**
-- Primary: `bg-ink text-off-white border border-ink hover:bg-green hover:text-ink hover:border-green px-6 py-4 font-mono text-[11px] uppercase tracking-[0.18em]`
+- Primary: `bg-ink text-off-white border border-ink hover:bg-green hover:text-ink hover:border-green px-6 py-4 text-[15px] font-medium`
 - Ghost: `border border-ink/15 hover:border-green hover:text-green`
 - On dark: `border border-off-white/30 hover:bg-green hover:border-green hover:text-ink`
-- Arrow: `<span className="btn-arrow">→</span>` inside a `group` link.
+- Arrows: none on new buttons and links (2026-11-20).
 
 ---
 
@@ -157,21 +173,45 @@ and anything on dark. Reduced motion is honoured: loops stop in CSS and motion e
 | `ContactForm.tsx` | Client form → server action; progress bar, inquiry choice cards (radios), floating-label icon fields, type-aware prompt chips, success/error states |
 | `JobApplicationForm.tsx` | Client form → server action; success/error states |
 
-### 4.2 Home sections (`src/components/home/`), in page order
-`Hero` (see below) → `Audience` (/02: intro header, then two full-bleed halves — light "I'm hiring" with a 4-step journey
-and dark-forest "I'm looking for work" with 4 promises; large photos with floating notes; photos link to
-`/employers` / `/jobs`. Built to the 2026-09-30 mockup, see #66) → `TheIdea` (/03, tagline headline + 3-step chain
-beside the full, uncropped poster in a `frame="full"` BrandVisual) → `Comparison` (/04, Traditional/JN toggle, check/cross icons) → `Marquee` → `Industries` (/05,
-12 sectors explorer, industry icons) → `Services` (/06, 6 rows with icon badges → real service pages) →
-`WorkforceLifecycle` (/07, icon badges, body always visible) → `Payroll` (/08, illustrative mock UI) →
-`Process` (/09, icon badges on the line) → `Team` (/10, 5 role cards with photo slot / BrandArt) → `Proof`
-(/11, 2 named clients) → `CTA` (with BrandVisual). Section numbers now follow page order (renumbered 2026-09-29).
+### 4.2 Home sections (`src/components/home/`), in page order (redesigned 2026-11-17, refreshed 2026-11-20)
+`Hero` → `FactsStrip` (head office Bengaluru · hiring across India · CIN · no fee) → `Services` (ruled index of the 6
+services → service pages) → `HiringBoard` (the page's one dark section: open roles by city from the live job feed,
+openings per city, top 3 roles, rows link to `/jobs/in/<city>`; renders nothing if the feed is empty) → `Industries`
+(3 photo cards using the menu's people photos + one line to /industries) → `HowItWorks` (5 steps, `StepsTrack`) →
+`WhyPeopleStay` (light tint timeline of 5 process checkpoints — the retention positioning, no percentages) → `TwoDoors` (employers → /employers; job seekers → /jobs + /register, no-fee
+line) → `Clients` (Pronto, Elastic Run — open item E) → `LatestInsights` (3 newest articles) → `HomeFaq` (6 Qs,
+FAQPage schema) → `QuickEnquiry`. All are server components; metadata is set in `app/page.tsx`.
 
-**Hero (redesigned 2026-09-21, from the supplied mockups):** `home/Hero.tsx` exports one `Hero` that renders, in order: (1) the hero itself — left: full-bleed team photo (transparent WebP cut-out with rounded mask + green shape baked in; separate crops for phone/desktop via `<picture>` + `getImageProps`), right: label `001 / 026 · Better Talent · Brighter Futures`, 4-line headline (each line reveals upward; padding prevents clipped descenders), sub-copy *"Tell us the roles once. We find, verify, deploy and support the right people — and the same team stays with you after day one."*, circle-arrow CTA *"Let's work together"* → `/contact` plus a candidate link *"Looking for work? Browse open roles →"* → `/jobs`, and a vertical *People / Process / Progress* tag (bottom-right on desktop, beside the CTA on phones); phones also get a green corner triangle; (2) `IndustryStrip` (scrolling industries band, kept from the old hero); (3) `SystemFlow` (CLIENT → … → CONTINUITY grid, kept; each step now has its custom icon). Layout switches at `lg` (1024px): photo above text below that. Entrances wait for `useLoaderReady()`.
+**Hero:** server component. H1 "Staffing across India, built so people stay." (pan-India from 2026-11-20; Bengaluru is
+the head office in the sub-copy), no eyebrow pill, "Tell us what you
+need" → /contact, phone link, quiet "Browse open roles" + no-fee line. The team photo uses the original layout (full-bleed left column on desktop; first and edge to edge on
+phones, with the green corner triangle — restored 2026-11-18, #205). Text is in the server HTML; the entrance is a transform-only `.jn-rise`.
 
-**Touch behaviour:** hover-reveal panels (`TheIdea`, `Services`, `WorkforceLifecycle`) use
-`onPointerEnter/Leave` for mouse only + `onClick` for touch; their `IconBadge`s get `active` from the same
-state so the green tile also appears on tap. `Team` cards toggle their overlay on tap.
+**Removed 2026-11-17:** Audience, TheIdea, Comparison, Marquee, Payroll mock, Proof, CTA, Process, Team,
+WorkforceLifecycle, the industry ticker and SystemFlow (files deleted; recover from git history if needed).
+
+### 4.3 Deep pages: content model + section kit (2026-11-17)
+Service and industry pages are data: a `DeepPageContent` object (`src/lib/page-content.ts`) in
+`src/content/services/*.tsx` or `src/content/industries/*.tsx`, rendered by `<DeepPage>`. Fields: `meta`, `h1`,
+`intro`, `visual`, `problem`, `included`, `variants?`, `steps` (`rail` | `ladder`), `suits` (links to industry pages),
+`inWriting` + `clientKeeps?`, `faqs` (give `text` when the answer is JSX, for the FAQ schema), `related`, `articles`,
+`enquiryService`. A page may pass its own `steps`/`children` to `DeepPage` for a distinct layout (volume = phases,
+compliance = ledger, payroll = monthly cycle, workforce = rhythm board).
+
+Section kit (`src/components/sections/`, server components except the form; each takes `tone` light/tint/dark + `id`):
+`Shell`/`Eyebrow`/`SectionTitle`/`Lead`, `FactsStrip`, `ProblemBlock`, `IncludedGrid`, `VariantCards`, `StepsTrack`,
+`SuitsList`, `InWriting`, `FaqList` (native `<details>`, answers always in the HTML, optional FAQPage schema),
+`RelatedLinks`, `QuickEnquiry` (short employer form: name, company, phone, optional email/service/headcount/message,
+consent; same delivery path as ContactForm via `lib/submit-enquiry.ts` + `app/actions/contact.ts`), `Breadcrumbs`.
+
+**Copy rules for deep pages (owner, 2026-11-17):** no prices or fee ranges; never state or imply a contract labour
+(CLRA) licence is held — "registrations and licence details are shared during onboarding"; replacement term is
+"agreed in the contract before work starts"; no statistics, client names, timelines or guarantees; legal-adjacent
+copy carries "general information, not legal advice". One head keyword per page — see `docs/seo/05-master-plan.md` §3.
+
+**Loader (2026-11-17):** plays once per browser session on the first hard load only (~1 s), never on internal
+navigation, skipped for reduced motion; decided by an inline script before first paint (`SiteLoader.tsx`, overlay in
+`SiteLoaderOverlay.tsx`); CSS lifts it after 2.4 s if JS never runs. Supersedes the loader notes in §6 and open item J.
 
 **Copy approach (updated 2026-11-06):** plain, confident English a business owner or a candidate understands
 on first read. One idea per headline (2 short lines, green on the key words only), 1–3 line descriptions,
@@ -220,6 +260,11 @@ update `width/height` in `Logo.tsx` if the aspect ratio changes.
 
 
 ### Loader internals (read before changing it)
+> **Superseded 2026-11-17 (#189, #198).** The loader now plays once per session (~1 s), is decided by an inline
+> script before first paint, and is animated by `intro-driver.ts` writing to the SVG directly (no React state per
+> frame). `Navbar` is a server component wrapping `NavbarClient`; `motion` is no longer used by the shared layout and
+> `MotionProvider` is gone. The notes below describe the older version and are kept for history.
+
 - **Speed model:** the animation is authored at 5.25 s. `SiteLoader` doesn't cut it, it plays the whole timeline by scaling the clock (`T = progress × LOGO_ANIM_END`). Change `INTRO_MS` / `NAV_MS` / `EXIT_MS` / `READY_CAP_MS` in `SiteLoader.tsx` to speed up or slow down.
 - **Click detection:** one capture-phase `click` listener on `document` starts the loader for same-origin `<a>` links to a *different pathname* (ignores modified clicks, new-tab links, downloads, `#hash` and `?query`-only changes). Browser back/forward and form GETs don't trigger the nav loader.
 - **Sync with the page:** `src/lib/loader-state.ts` holds a shared `ready` flag (`useLoaderReady()`). It is `false` while the loader covers the page and flips to `true` when the loader starts lifting. `Hero` and `PageHero` wait for it so their entrance animations are actually seen. Other sections animate on scroll and are unaffected.
@@ -232,6 +277,66 @@ update `width/height` in `Logo.tsx` if the aspect ratio changes.
 ## 7. Change Log
 
 Newest first. One row per change; keep entries short and name the files.
+
+### 2026-11-20 — Design refresh + pan-India positioning (not committed)
+Owner request: "more high standard, professional, clean, meaningful content" and "we provide pan-India service, not just
+Bangalore". Bengaluru stays the registered head office.
+
+| # | Change | Files |
+|---|---|---|
+| 210 | **Type and label system refreshed site-wide:** Plex Mono → Plex Sans Condensed (`.font-label`, sentence case); 126 mono-uppercase labels in 66 files converted by script; "/ " eyebrow slashes removed; one-phrase green accents in headlines unwrapped (headlines one colour); buttons 15px medium sentence case; ink retinted to green-black `#10221C`; `.editorial` line-height 1.02 + balanced wrap; `Eyebrow` quieter (14px, mb-3), `SectionTitle` no top margin | `globals.css`, `layout.tsx`, `Button.tsx`, `sections/Shell.tsx`, 66 `.tsx` files |
+| 211 | **Home refreshed + pan-India:** H1 "Staffing across India, built so people stay."; title "Pan-India Staffing & Recruitment Company"; facts strip (head office / where we hire / registered / no fee); services as a ruled index; **new `HiringBoard`** (live openings by city from the job feed, the one dark section; home now ISR 30 min); industries as photo cards; Why people stay moved to a light surface; arrows and slash eyebrows removed; FAQ "Do you hire outside Bengaluru?" | `app/page.tsx`, `home/{Hero,Services,HiringBoard,Industries,HowItWorks,WhyPeopleStay,TwoDoors,Clients,LatestInsights,HomeFaq}.tsx`, `sections/FactsStrip.tsx` |
+| 212 | **Pan-India repositioning, inner pages:** every service, hub and industry page retargeted from "… in Bangalore" to "… in India" (titles ≤ 60, H1s, descriptions, FAQs); `organizationSchema.areaServed` → Country India (address stays Bengaluru); industry `BengaluruBlock` → `ReachBlock` (`bengaluru` → `reach`, `#across-india`), Bengaluru place lists removed; insights cluster "Bengaluru" → "Peak planning"; Karnataka checklist framed as one state's rules; site-visit promises softened to "learns the site … can visit or walk through it with you on a call"; `CONTACT.serviceArea` "Bengaluru head office, serving all of India" (contact badge, footer); NavPanels "Staffing for the work India runs on."; llms.txt pan-India. Also: nav CTA and mobile-menu arrows removed; `ProblemBlock` drops 01/02 numbers (not a sequence) for a green rule | `lib/{seo,site,llms-static,insights,visuals}.ts`, `content/services/*`, `content/industries/*`, `app/industries/_components/*`, `app/{staffing,industries,about,candidates,contact,register,jobs,insights}/…`, `NavPanels.tsx`, `NavbarClient.tsx`, `Footer.tsx`, `RegisterForm.tsx`, `sections/ProblemBlock.tsx`, 5 insight articles |
+| 213 | **Daily Valiro job check:** `scripts/check-new-jobs.mjs` reads Valiro with the site's own reader (`lib/valiro.ts`), compares with yesterday's snapshot (`scripts/.valiro-snapshot.json`, gitignored) and reports new / closed / changed posts, then checks every current listing has a 200 job page on the site (`--site` to point elsewhere, `--no-save` to report only). Desktop-app scheduled task `valiro-daily-job-check` runs it every day at 8 am and reports; it never edits, commits or deploys. Baseline 20 Nov 2026: 37 listings, 557 openings | `scripts/check-new-jobs.mjs`, `.gitignore` |
+| 214 | **SEO / GEO / AEO pass (pan-India):** production-build audit of all 90 sitemap URLs (0 issues: titles, descriptions, canonicals, H1, OG, alt text, JSON-LD). Added: `<html lang="en-IN">` + hreflang `en-IN`/`x-default` in `pageMeta`; sitemap `lastmod` for static pages (`PAGES_UPDATED`, legal pages excluded); Organization schema gets the registered street address + postcode, CIN `identifier`, a customer-support contact point, Valiro in `sameAs` (`SOCIAL.valiro`) and pan-India `knowsAbout`; JobPosting education mapped only to Google's categories (`credentialCategory`); new `/llms-full.txt` (every page's FAQ text word for word + articles + openings by city; `HOME_FAQS` exported); `/llms.txt` steps now match the site's five; `robots.ts` names more AI agents; `manifest.ts`; `/.well-known/security.txt`; About page "Job Nexus HR at a glance" facts list + AboutPage and breadcrumb JSON-LD. Owner plan for Business Profile, citations, reviews, links and AI-visibility tracking in `docs/seo/11-pan-india-seo-geo-aeo.md` | `lib/{seo,site,llms-static}.ts`, `app/{layout,sitemap,robots,manifest}.ts(x)`, `app/llms-full.txt/route.ts`, `app/.well-known/security.txt/route.ts`, `app/about/page.tsx`, `home/HomeFaq.tsx`, `docs/seo/11-*.md` |
+| 215 | **Home "Hiring, or looking for work?" photos replaced** (owner images 2026-11-20): employers card → team at a laptop (`door-employers-team.webp`, 600×688, 44 KB); job seekers card → woman in a grey blazer at her laptop (`door-candidate-laptop.webp`, 1400 wide, 49 KB). Alt text describes the photo only (stock, not staff). Old `audience-*-m.webp` files are now unused | `home/TwoDoors.tsx`, `public/visuals/door-*.webp` |
+| 216 | **Home industry card photos replaced** (owner images 2026-11-20): warehouse team with forklift → Warehousing & Logistics, dark-store staff packing orders → E-commerce & Quick-commerce, store associate stocking shelves → Retail. Home-only `PHOTO` map (src, alt, focus) in `home/Industries.tsx`; the Industries menu keeps its people photos from `lib/industries.ts`. Files 64–117 KB | `home/Industries.tsx`, `public/visuals/home-industry-{warehouse,darkstore,retail}.webp` |
+| 217 | **Fix: invisible FAQ minus + hover colours that never applied.** The open FAQ icon showed a green minus on a green circle because `.bg-ink/.bg-off-white/.text-green/.text-ink/.text-muted/.border-rule(-strong)` in `globals.css` were unlayered, so they beat every `hover:`/`group-hover:`/`group-open:`/`focus-visible:` colour on the same element (33 elements affected, e.g. service-row names, menu pills, primary buttons' hover text). Moved into `@layer utilities`; resting colours unchanged; open FAQ icon is now a white minus on green (`group-open:text-white`) | `globals.css`, `sections/FaqList.tsx` |
+| 218 | **Industries menu left-card photo replaced** (owner image 2026-11-20): account lead with a tablet, site team in hi-vis and a warehouse with a forklift. The supplied cut-out has a transparent curved right edge; the opaque left 826×1024 is used (edge pixels flattened on white), focus `72% 24%` as the banner below 1536 px and `70% center` as the left panel above. `menu-industries-team.webp` is now unused | `NavPanels.tsx`, `public/visuals/menu-industries-lead.webp` |
+| 219 | **Industries menu left card rebuilt like the Services card** (owner request: same cut-out shape): composed artwork `menu-industries-cutout.webp` (1280×800, 54 KB) = the owner's curved cut-out (left 250 px trimmed, curve ends at 57% width) on the Services artwork's mint field; it fills the card from 1536 px (`hidden 2xl:block object-cover object-right`) with the text on the mint side (`2xl:w-[43%]`). Below 1536 px the card is text only, as Services is. `menu-industries-lead.webp` and `menu-industries-team.webp` now unused | `NavPanels.tsx`, `public/visuals/menu-industries-cutout.webp` |
+| 220 | **Paytm added to home client logos** (owner logo 2026-11-21): `public/clients/paytm.webp` (transparent, 640×201, 13 KB), shown after Pronto and Elastic Run with the same "direct client" caption; grey until hover on mouse devices like the others | `home/Clients.tsx`, `public/clients/paytm.webp` |
+| 221 | **Search Console "Not found (404)" (alert 2026-11-26) checked and fixed for the new version.** Live site 2026-11-28: sitemap 101 URLs, 34 return 404 (26 closed job postings no longer on Valiro + 8 job hubs with no jobs left), so the live sitemap advertises dead pages. Cause found in the shared reader: Valiro answers HTTP 429 to bursts and a refused listing silently dropped out of that read, so routes disagreed about which jobs exist. Fix in `lib/valiro.ts`: `fetchText` retries 429/5xx with backoff (Retry-After honoured, max 4 tries); listing reads 3 at a time (was 6); `getJobBySlug` checks the single listing on Valiro before returning 404, so an open job never 404s because of a refused request. Verified on a cold production build: 0 dropped listings (was 9), sitemap 93 URLs all 200, the 34 live 404 URLs correctly 404 (all closed). The live site keeps reporting these until this branch is deployed | `lib/valiro.ts` |
+
+### 2026-11-17 — Redesign + SEO programme (branch `redesign-seo-2026-11`, not committed)
+Source: research in `docs/seo/01–04`, plan `05`, calendar `06`, roadmap `07`, QA `08`. Owner decisions: keep green;
+BGV folded into hiring; workers on our payroll with CLRA licence pending; replacement "agreed per contract"; no pricing.
+
+| # | Change | Files |
+|---|---|---|
+| 176 | **Research + strategy docs**: live-site baseline audit, competitor gap analysis, keyword database (102 rows) + page map, SEO/local/AI-search standards, master plan, 90-day content calendar, 30/60/90 roadmap + monthly KPIs | `docs/seo/01…07` |
+| 177 | **`pageMeta()`** gives every page its own title, description, canonical, Open Graph + Twitter tags and image (58 pages had inherited the home preview); `keywords` meta removed; new home title "Staffing Company in Bangalore \| Job Nexus HR" | `lib/seo.ts`, `layout.tsx`, all `page.tsx` |
+| 178 | **404** returns a single `noindex`, no canonical, own title (`NOT_FOUND_META`) | `not-found.tsx`, `lib/seo.ts` |
+| 179 | **Job pages cached**: root cause was no `generateStaticParams` (Next 16 made them dynamic, `private, no-store`); now ISR 30 min. Filtered `/jobs` rewritten to dynamic noindex `/jobs/search` so plain `/jobs` caches; sitemap gets an s-maxage header | `app/jobs/**`, `jobs/search/page.tsx`, `components/jobs/JobsListing.tsx`, `next.config.ts` |
+| 180 | **Job hubs**: role↔city↔role+city cross-links (no orphans); role+city hubs need ≥ 2 listings else 404 (doorway guard); FAQPage boilerplate removed from hubs | `lib/valiro.ts`, hub pages, `JobHub.tsx`, `BrowseJobs.tsx` |
+| 181 | **Job data**: 6 near-identical WFH HR Recruiter postings merged into one (old slugs 308); "Madurai, Chennai" fixed by PIN-code check; self-check script (14 cases) | `lib/valiro.ts`, `jobs/[slug]`, `scripts/check-valiro.mjs` |
+| 182 | **Schema builders** `faqSchema`, `articleSchema`, `webPageSchema`; breadcrumb Home = site root; remote JobPostings drop `jobLocation`; Organization no longer lists BGV | `lib/seo.ts` |
+| 183 | **IndexNow** key file + `scripts/indexnow.mjs` (run after a deploy; **not run yet**); robots `host:` line removed | `public/83e5…txt`, `scripts/indexnow.mjs`, `robots.ts` |
+| 184 | **Configurable build dir** `NEXT_DIST_DIR` so verification builds never touch the dev server's `.next` | `next.config.ts`, `.gitignore`, `eslint.config.mjs` |
+| 185 | **Services model**: 6 services, contract staffing first; **BGV retired** — `/staffing/bgv` 308 → `/staffing`; verification described as a hiring step | `lib/services.ts`, `staffing/[slug]`, `llms-static.ts`, nav/footer consumers |
+| 186 | **Deep-page content model + section kit + `DeepPage`** (§4.3) | `lib/page-content.ts`, `components/sections/*` |
+| 187 | **QuickEnquiry** short employer form on every service/industry page, home and articles; delivery shared with ContactForm; `/contact?service=` pre-selects the need; analytics events carry `service`, never typed values | `sections/QuickEnquiry*.tsx`, `lib/submit-enquiry.ts`, `lib/enquiry-options.ts`, `app/actions/contact.ts`, `ContactForm.tsx`, `contact/page.tsx` |
+| 188 | **Navigation**: Services + Industries panels, Insights link; header visible without JS; footer gets industries + insights, 44 px targets | `Navbar.tsx`, `Footer.tsx` |
+| 189 | **Loader** once per session (~1 s), never on navigation; hero/PageHero text in server HTML; priority images no longer held at opacity 0 (main LCP cost) | `SiteLoader.tsx`, `SiteLoaderOverlay.tsx`, `PageHero.tsx`, `BrandVisual.tsx`, `globals.css` |
+| 190 | **New page `/staffing/contract-staffing`** (+ temporary and seasonal sections) | `app/staffing/contract-staffing`, `content/services/contract-staffing.tsx` |
+| 191 | **Service pages rebuilt** on the content model, each with its own head keyword and layout: volume staffing (bulk hiring), permanent recruitment, statutory compliance, payroll (+ third-party payroll), workforce management (manpower outsourcing), `/staffing` hub (manpower consultancy), `/employers` (how to hire through us) | `app/staffing/*`, `app/payroll`, `app/workforce-management`, `app/employers`, `content/services/*` |
+| 192 | **Industry pages** warehousing & logistics, e-commerce & quick-commerce, retail (ISR, up to 4 live openings each) + rewritten `/industries` hub; own visual slots | `app/industries/**`, `content/industries/*`, `lib/industries.ts`, `lib/visuals.ts` |
+| 193 | **Insights**: hub + 6 launch articles (In-brief answer, dated primary sources, legal note, Article + Breadcrumb schema, QuickEnquiry); `.article-jn` typography | `app/insights/**`, `components/insights/**`, `lib/insights.ts`, `globals.css` |
+| 194 | **Home redesigned** (§4.2): 11 server-rendered sections; 10 old home components deleted; page ~28% shorter on mobile | `app/page.tsx`, `components/home/*` |
+| 195 | **Sitemap** generated from services, industries and insights data | `sitemap.ts` |
+| 196 | **Independent QA** (`docs/seo/08-qa-report.md`): 95 URLs, 0 broken links, 0 orphans, titles ≤ 60, one H1 each, all JSON-LD valid, no prices/stats/awards in copy. Fixes: compliance FAQ no longer reads as "yes, we hold a licence"; active nav item contrast; Esc returns focus to the menu button; contact form label contrast; About heading skip (H1→H3) | `content/services/compliance.tsx`, `Navbar.tsx`, `ContactForm.tsx`, `about/page.tsx` |
+| 198 | **Loader without per-frame React state**: drawn once, animated by an inline requestAnimationFrame script during load (`intro-driver.ts`); same timing and rules. Mobile lab TBT 1,756 → 516 ms on home (`docs/seo/09-performance.md`) | `SiteLoader.tsx`, `SiteLoaderOverlay.tsx`, `LogoAnimation.tsx`, `intro-driver.ts`, `lib/loader-state.ts`, `globals.css` |
+| 199 | **Icon loops pause** off screen, in hidden tabs and during load (one shared observer) | `ViewportObserver.tsx`, `layout.tsx`, `globals.css` |
+| 200 | **`motion` replaced by CSS** in nav, cookie banner, WhatsApp chooser and BrandVisual (now a server component); `MotionProvider` removed from layout | `NavbarClient.tsx`, `CookieBanner.tsx`, `WhatsAppButton.tsx`, `visual/BrandVisual.tsx`, `lib/use-presence.ts` |
+| 201 | **Navbar split** into server `Navbar` + `NavbarClient` + server-rendered `NavPanels`; custom cursor loads only on desktop mouse screens (`CursorGate`). First-load JS 227 → 174 KB gzip | `Navbar.tsx`, `NavbarClient.tsx`, `NavPanels.tsx`, `Logo.tsx`, `CursorGate.tsx` |
+| 202 | **/jobs HTML −30%** (492 → 346 KB raw) via card classes and CSS-drawn icons | `jobs/JobCard.tsx`, `jobs/BrowseJobs.tsx`, `globals.css` |
+| 203 | **A11y**: mobile menu focus trap; 44 px contact chips and breadcrumbs; one phone rule (10–15 digits) for both forms | `NavbarClient.tsx`, `ContactForm.tsx`, `ArticleLayout.tsx`, `Breadcrumbs.tsx`, `QuickEnquiryForm.tsx`, `lib/phone.ts` |
+| 204 | **Hydration warning fixed**: SiteLoader's head script sets `html[data-jn-wait]` before React hydrates, so `<html>` now has `suppressHydrationWarning` (covers only that element's attributes) | `layout.tsx` |
+| 205 | **Home hero image restored to the live-site layout** (owner request 2026-11-18): photo first and edge to edge on phones (38vh cap on tablets) with the green corner triangle; full-bleed left column on desktop (`1.02fr / 1fr`, full-height row). New H1, copy and CTAs kept; copy stays first in the DOM | `home/Hero.tsx` |
+| 206 | **Industries menu with photos** (owner artwork 2026-11-18): left card shows the team photo like the Services panel (photo left of the heading on ≥1536 px, banner above it below that); the three industry cards show photos instead of icons (truck → warehousing & logistics, parcel cart → e-commerce, store aisle → retail); new "Also recruiting for" row (IT, Manufacturing, Healthcare, Banking & finance) linking to `/industries#other-sectors`. Mobile menu uses round photo thumbnails for industries (services keep icons). Images cropped from the supplied artwork into `public/visuals/menu-industries-team.webp` + `industry-*.webp` (5–84 KB) | `NavPanels.tsx`, `lib/industries.ts` (`image`, `OTHER_SECTORS`), `public/visuals/` |
+| 207 | **Industries menu photos replaced** with the owner's people photos (second artwork, 2026-11-18): warehouse supervisor in hi-vis → Warehousing & Logistics, delivery rider → E-commerce & Quick-commerce, supermarket shopper → Retail. Cropped above the mockup's label pills; old truck/cart/shelves crops deleted. Other-sector chips unchanged | `lib/industries.ts`, `public/visuals/industry-{warehouse-supervisor,quick-commerce-rider,retail-shopper}.webp` |
+| 208 | **Industries menu photos: logo-free versions** (owner's third artwork, 2026-11-18) — same three people with the "JN" marks removed from the rider's bag/shirt and the supervisor's vest. New file names so no cache serves the old ones; the logo versions are deleted | `lib/industries.ts`, `public/visuals/industry-{supervisor,rider,shopper}.webp` |
+| 209 | **Modern-web legacy scan** (2026-11-20, `modern-web-guidance` plugin, `legacy-scan src`; needs Node ≥ 22, run via `npx -p node@22`): 1 finding of 52 rules — `mergeJobs` now sorts with `live.toSorted(...)` instead of `[...live].sort(...)`. Same behaviour; server-only code (Node 20+) | `lib/valiro.ts` |
+| 197 | **Copy safety**: "licence details are shared" → "licence status is shared" on all 11 mentions (licence is pending); every response promise aligned to the existing "reply within one business day" (was "call you"/"come back"); "hundreds of shift workers" size claim removed from llms.txt | `content/**`, `employers/page.tsx`, `sections/QuickEnquiry*.tsx`, `insights/page.tsx`, `lib/llms-static.ts` |
 
 ### 2026-11-13 (evening) — Website audit fixes (not committed — local only)
 Source: "Job Nexus HR — Complete website audit" (13 Nov 2026) + PageSpeed run (mobile 79 / LCP 4.3 s). DB still deferred.
@@ -560,12 +665,12 @@ Checked: `tsc` + `eslint` clean, `next build` OK (run with `--webpack` in a copy
 | B | **Form emails are built (EmailJS, #122) but need your keys** — until the three `NEXT_PUBLIC_EMAILJS_*` values are set, submissions are not emailed | Follow `EMAILJS-SETUP.md` (≈10 min), then send a test from /contact |
 | C | **No admin UI** to add/close jobs or read submissions; jobs come from `scripts/seed.ts` or SQL | Product decision |
 | D | ~~Cookies page mentions analytics cookies but no analytics is installed~~ | **Resolved 2026-11-13 (#135)** — GA4 installed and named on the Cookies page |
-| E | **Client names "Pronto" and "Elastic Run"** shown as direct clients (`home/Proof.tsx`, replaced Swiggy/Blinkit 2026-11-11). Official logos in place (Elastic Run SVG, Pronto tile) | Confirm you may display their names and logos |
+| E | **Client names "Pronto", "Elastic Run" and "Paytm" (added 2026-11-21, #220)** shown as direct clients (`home/Proof.tsx`, replaced Swiggy/Blinkit 2026-11-11). Official logos in place (Elastic Run SVG, Pronto tile) | Confirm you may display their names and logos |
 | F | Legal pages are generic summaries (Privacy states "not legal advice") | Needs review by counsel |
 | G | Headquarters shows "Bangalore, India" (#108); no street address yet | Needs the address |
 | H | Basic spam protection only (hidden honeypot field, #122) — no rate limit or captcha | Add a captcha/rate limit if spam gets through |
 | I | ~~Hero/payroll mock data shows "PR-2025-09" as static strings~~ | **Resolved 2026-11-06 (#93)** — the payroll mock now shows the monthly steps, no dates |
-| J | The intro loader plays on **every hard load** (1.8 s + exit), including the Jobs/Candidates search forms, which are plain GET form submits (full reload). It also starts only once JS has loaded, so on a slow connection there is a blank moment before it begins | Option: play the intro once per session, or make the search forms client-side |
+| J | ~~Loader on every hard load~~ **Resolved 2026-11-17 (#189)** — once per session, never on navigation. Original note: The intro loader plays on **every hard load** (1.8 s + exit), including the Jobs/Candidates search forms, which are plain GET form submits (full reload). It also starts only once JS has loaded, so on a slow connection there is a blank moment before it begins | Option: play the intro once per session, or make the search forms client-side |
 | K | `Footer` year is fixed at build time | Rebuild each January, or make dynamic |
 | L | `drizzle.config.json` has a hard-coded local DB URL | Switch to env before using with a real DB |
 | M | `RevealText.tsx` and `Button.tsx` are unused | Harmless; delete if you want a leaner repo |
@@ -579,4 +684,8 @@ Checked: `tsc` + `eslint` clean, `next build` OK (run with `--webpack` in a copy
 | U | **"Start here" images are cut from the mockup** (~900 px wide, likely AI-generated, note cards baked in so their text isn't live). Fine on screens up to ~1440 px at 1×; slightly soft on retina/very wide screens. For launch, supply the two original photos at ≥1800 px and the frames/cards can be rebuilt in code (the previous live-card version is in change #66) | Needs originals if you want sharper images |
 | O | ~~Logo PNGs are ~340 KB / ~280 KB~~ — resolved 2026-10-27: logo is now an inline SVG; PNGs 53 KB | Done |
 | V | **Audit items that need the owner's facts** (from the 12 Nov 2026 UI/UX audit): 2–3 named testimonials, one case study with real numbers, compliance strip (CLRA licence, GST, PF/ESI registration, ISO if any), real founding year, employer turnaround promises (shortlist / first deployment — only if true), real photos of sites/teams/recruiters, Hindi/regional candidate pages, analytics funnel. Also confirm: the WhatsApp number (assumed +91 96061 97196) and the "We never charge candidates any fee" policy | Send the facts/photos; each slot is a small addition |
+| X | **Claims added 2026-11-17 for the owner to confirm** (service/industry copy): identity and documents checked before placement; workers paid by bank transfer; LWF has employee + employer shares; managed payroll files under the client's registrations and the client approves each run; workers can raise pay queries with us directly; account manager visits sites, on-site coordinator depends on team size; sourcing via referrals, local networks, job boards and our jobs page; permanent roles include supervisors, store managers, accounts/HR/admin; "no fixed minimum" headcount; Bengaluru area names used as general geography on industry pages; "reply/call within one business day" (pre-existing, now also in QuickEnquiry) | Owner review; edit the content files in `src/content/` |
+| AA | **Pan-India claims to confirm (2026-11-20, #211–212):** we hire for sites anywhere in India ("we recruit wherever your sites are"); out-of-state accounts are run by an account manager at the Bengaluru head office; the account manager "can visit or walk through the site with you on a call" (are visits outside Bengaluru real?); industry pages still sort Bengaluru openings first (`inBengaluru` in `lib/industries.ts`); festive article URL still ends `-bengaluru` (rename needs a 301); SEO head terms moved from "… in Bangalore" to "… in India" (more competition; Bengaluru local search now relies on the head office, Business Profile and `/jobs/in/bengaluru`) | Owner review |
+| Y | **Legal articles need adviser review** — the two compliance articles state the Labour Codes position as checked on 2026-11-17 and say plainly where it is unsettled (Karnataka rules still draft; EPF/ESI scheme carry-over ending; Social Security Code partly in force) | Review before launch, re-check quarterly |
+| Z | **No photos yet** for contract staffing and the three industry pages (designed fallback art shows) | Supply photos; slots in `lib/visuals.ts` |
 | W | **Legal facts the owner must add** (see `LEGAL-CHECK.md`): CLRA / Shops & Establishments licence numbers; confirm 24-month retention, 72 h acknowledgement / 30-day resolution, founding year in JSON-LD; lawyer review of policy text | Fill `LEGAL` in `src/lib/site.ts` |

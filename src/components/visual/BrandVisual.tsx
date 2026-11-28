@@ -1,12 +1,7 @@
-"use client";
-
 import Image from "next/image";
-import { motion, useInView } from "motion/react";
-import { useId, useRef } from "react";
+import type { CSSProperties } from "react";
 import { CHAMFER, JNIcon, type IconName } from "../icons/JNIcon";
 import { VISUALS, type Visual, type VisualKey } from "@/lib/visuals";
-
-const EASE = [0.65, 0, 0.35, 1] as const;
 
 type BrandVisualProps = {
   /** Photo slot (see src/lib/visuals.ts). Without a photo the designed fallback art is shown. */
@@ -23,8 +18,6 @@ type BrandVisualProps = {
   /** "chamfer" (default) masks the photo like the hero; "full" shows the whole image (rounded
    *  rectangle) — use it for posters with text or anything that must not lose its corners. */
   frame?: "chamfer" | "full";
-  /** Override the in-view trigger (hero visuals wait for the logo loader instead). */
-  play?: boolean;
   sizes?: string;
   priority?: boolean;
   className?: string;
@@ -35,6 +28,9 @@ type BrandVisualProps = {
 /**
  * The hero's visual language, reusable: a photo in the rounded-chamfer mask, a green chamfer shape
  * behind it and thin green outline strokes that draw in.
+ * Server component (2026-11-17): the entrances are CSS keyframes (`.jn-bv-*` in globals.css). Non-priority
+ * visuals carry `data-reveal`, so they wait until ViewportObserver marks them in view; priority (hero)
+ * visuals play from first paint, and their picture is never faded (LCP).
  */
 export function BrandVisual({
   asset,
@@ -44,28 +40,21 @@ export function BrandVisual({
   tone = "light",
   shape = "left",
   frame = "chamfer",
-  play,
   sizes = "(min-width: 1024px) 40vw, 100vw",
   priority = false,
   className = "",
   imgClassName = "block h-auto w-full",
 }: BrandVisualProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0, margin: "0px 0px 30% 0px" });
-  const on = play ?? inView;
-  const clipId = `jn-frame-${useId().replace(/:/g, "")}`;
+  // Deterministic id (no hook needed): identical frames on one page share identical clip paths, which is harmless.
+  const clipId = `jn-frame-${asset}-${shape}-${frame}`;
+  const reveal = priority ? undefined : "";
   const visual: Visual = VISUALS[asset];
 
   // Pre-composed artwork: the frame and shapes are in the image — just reveal it.
   if (visual.src && visual.composed) {
     return (
-      <motion.div
-        ref={ref}
-        initial={{ opacity: 0, y: 24 }}
-        animate={on ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 1.1, ease: EASE }}
-        className={className}
-      >
+      // Priority (hero / LCP) images are never faded in.
+      <div data-reveal={reveal} className={`${priority ? "" : "jn-bv-rise"} ${className}`}>
         <Image
           src={visual.src}
           alt={visual.alt}
@@ -76,14 +65,14 @@ export function BrandVisual({
           className={`select-none ${imgClassName}`}
           draggable={false}
         />
-      </motion.div>
+      </div>
     );
   }
   const left = shape === "left";
   const full = frame === "full";
 
   return (
-    <div ref={ref} className={`relative ${aspect} ${className}`}>
+    <div data-reveal={reveal} className={`relative ${aspect} ${className}`}>
       {/* Frame mask (objectBoundingBox so it scales with any aspect) */}
       <svg width="0" height="0" className="absolute" aria-hidden="true">
         <defs>
@@ -98,13 +87,10 @@ export function BrandVisual({
       </svg>
 
       {/* Green chamfer shape behind the frame */}
-      <motion.div
+      <div
         aria-hidden="true"
-        initial={{ opacity: 0, x: left ? -24 : 24, y: -16 }}
-        animate={on ? { opacity: 1, x: 0, y: 0 } : {}}
-        transition={{ duration: 1, ease: EASE, delay: 0.15 }}
-        className={`absolute -top-3 h-[58%] w-[46%] bg-green sm:-top-5 ${left ? "-left-3 sm:-left-5" : "-right-3 sm:-right-5"}`}
-        style={{ clipPath: CHAMFER }}
+        className={`jn-bv-shape absolute -top-3 h-[58%] w-[46%] bg-green sm:-top-5 ${left ? "-left-3 sm:-left-5" : "-right-3 sm:-right-5"}`}
+        style={{ clipPath: CHAMFER, "--jn-bv-x": left ? "-24px" : "24px" } as CSSProperties}
       />
 
       {/* Thin outline strokes, like the hero */}
@@ -122,27 +108,24 @@ export function BrandVisual({
             ? ["M1 46 V16 L16 1 H46", "M99 56 V84 L84 99 H58"]
             : ["M54 1 H84 L99 16 V46", "M42 99 H16 L1 84 V56"]
         ).map((d, i) => (
-          <motion.path
+          <path
             key={d}
             d={d}
+            pathLength={1}
+            className="jn-bv-stroke"
+            style={{ animationDelay: `${350 + i * 200}ms` }}
             fill="none"
             stroke="#0E956A"
             strokeWidth="1.5"
             strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
-            initial={{ pathLength: 0, opacity: 0 }}
-            animate={on ? { pathLength: 1, opacity: 1 } : {}}
-            transition={{ duration: 1.4, ease: EASE, delay: 0.35 + i * 0.2 }}
           />
         ))}
       </svg>
 
       {/* The framed picture */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.97 }}
-        animate={on ? { opacity: 1, scale: 1 } : {}}
-        transition={{ duration: 1, ease: EASE }}
-        className={`relative h-full w-full overflow-hidden ${full ? "rounded-[18px] shadow-[0_40px_80px_-40px_rgba(4,46,39,0.45)]" : ""}`}
+      <div
+        className={`${priority ? "" : "jn-bv-pic "}relative h-full w-full overflow-hidden ${full ? "rounded-[18px] shadow-[0_40px_80px_-40px_rgba(4,46,39,0.45)]" : ""}`}
         style={full ? undefined : { clipPath: `url(#${clipId})` }}
       >
         {visual.src ? (
@@ -160,9 +143,9 @@ export function BrandVisual({
             }}
           />
         ) : (
-          <BrandArt icon={icon} label={label} tone={tone} on={on} cut={full ? "none" : shape} />
+          <BrandArt icon={icon} label={label} tone={tone} cut={full ? "none" : shape} />
         )}
-      </motion.div>
+      </div>
     </div>
   );
 }
@@ -172,13 +155,11 @@ export function BrandArt({
   icon,
   label,
   tone,
-  on,
   cut = "none",
 }: {
   icon: IconName;
   label?: string;
   tone: "light" | "dark";
-  on: boolean;
   /** Which frame corners are cut, so labels stay clear of them. */
   cut?: "left" | "right" | "none";
 }) {
@@ -206,28 +187,25 @@ export function BrandArt({
 
       {/* Icon on a chamfer tile */}
       <div className="absolute inset-0 grid place-items-center">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={on ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.9, ease: EASE, delay: 0.4 }}
-          className="relative grid aspect-square w-[42%] max-w-[220px] place-items-center"
+        <div
+          className="jn-bv-tile relative grid aspect-square w-[42%] max-w-[220px] place-items-center"
         >
           <div
             className={`absolute inset-0 ${dark ? "bg-off-white/[0.06]" : "bg-off-white"}`}
             style={{ clipPath: CHAMFER, boxShadow: "0 30px 60px -30px rgba(4,46,39,0.35)" }}
           />
           <JNIcon name={icon} className="relative h-[58%] w-[58%] [stroke-width:1.1]" />
-        </motion.div>
+        </div>
       </div>
 
       {/* Labels */}
       {label && (
-        <span className={`absolute top-5 font-mono text-[10px] uppercase tracking-[0.2em] ${muted} ${cut === "left" ? "left-[20%]" : "left-5"}`}>
+        <span className={`absolute top-5 font-label text-[12px] ${muted} ${cut === "left" ? "left-[20%]" : "left-5"}`}>
           {label}
         </span>
       )}
-      <span className={`absolute bottom-5 font-mono text-[10px] uppercase tracking-[0.2em] ${muted} ${cut === "right" ? "right-5 left-[20%] text-right" : "left-5 right-[20%]"}`}>
-        Better Talent · <span className="text-green">Brighter Futures</span>
+      <span className={`absolute bottom-5 font-label text-[12px] ${muted} ${cut === "right" ? "right-5 left-[20%] text-right" : "left-5 right-[20%]"}`}>
+        Better Talent · Brighter Futures
       </span>
     </div>
   );

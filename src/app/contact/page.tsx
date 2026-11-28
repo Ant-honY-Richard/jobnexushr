@@ -2,43 +2,18 @@ import { Suspense } from "react";
 import Image from "next/image";
 import { CONTACT } from "@/lib/site";
 import { JNIcon } from "@/components/icons/JNIcon";
-import { db } from "@/db";
-import { contactSubmissions } from "@/db/schema";
-import { revalidatePath } from "next/cache";
 import { ContactForm } from "@/components/ContactForm";
+import { submitContact } from "@/app/actions/contact";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "Contact Job Nexus HR | Hire Staff or Find a Job in Bangalore",
+export const metadata = pageMeta({
+  title: "Contact Job Nexus HR | Staffing Company in India",
   description:
-    "Tell us what you need — roles, numbers, locations and deadlines. A real person at Job Nexus HR replies within one business day. Call +91 96061 97196 or email info@jobnexushr.com.",
-  alternates: { canonical: "/contact" },
-};
+    "Tell us the roles, numbers, locations and deadlines. A real person at Job Nexus HR replies within one business day. Call +91 96061 97196.",
+  path: "/contact",
+});
 
 export const dynamic = "force-dynamic";
-
-function clean(value: FormDataEntryValue | null, max: number): string | null {
-  const v = typeof value === "string" ? value.trim().slice(0, max) : "";
-  return v || null;
-}
-
-async function submitContact(formData: FormData) {
-  "use server";
-  const name = clean(formData.get("name"), 200);
-  const email = clean(formData.get("email"), 200);
-  const message = clean(formData.get("message"), 5000);
-  if (!name || !email || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    throw new Error("Invalid submission");
-  }
-  await db.insert(contactSubmissions).values({
-    name,
-    email,
-    phone: clean(formData.get("phone"), 50),
-    company: clean(formData.get("company"), 200),
-    subject: clean(formData.get("subject"), 300),
-    message,
-  });
-  revalidatePath("/contact");
-}
 
 const TYPES = [
   { value: "employer", label: "I'm hiring" },
@@ -104,7 +79,7 @@ function ContactCard({ href, icon, label, value, note }: { href?: string; icon: 
 /** Small numbered label — the same badge the form uses for its steps. */
 const StepLabel = ({ n, children }: { n: string; children: React.ReactNode }) => (
   <p className="flex items-center gap-3 text-[13px] font-semibold uppercase tracking-[0.12em] text-ink/80">
-    <span className="grid h-6 w-6 place-items-center rounded-full bg-green/12 font-mono text-[11px] text-dark-green">{n}</span>
+    <span className="grid h-6 w-6 place-items-center rounded-full bg-green/12 font-label text-[13px] text-dark-green">{n}</span>
     {children}
   </p>
 );
@@ -140,7 +115,7 @@ export default function ContactPage() {
             >
               How can
               <br />
-              <span className="text-green">we help?</span>
+              we help?
             </h1>
             <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-ink/75">
               Hiring, looking for work or exploring a partnership — a real person reads every message and
@@ -152,7 +127,7 @@ export default function ContactPage() {
               <div className="space-y-3">
                 <ContactCard href={`mailto:${CONTACT.email}`} icon={LINE.mail} label="Email us" value={CONTACT.email} />
                 <ContactCard href={`tel:${CONTACT.tel}`} icon={LINE.phone} label="Call us" value={CONTACT.phone} />
-                <ContactCard icon={LINE.pin} label="Our location" value={CONTACT.city} note="Job Nexus HR — Recruitment & Staffing" />
+                <ContactCard icon={LINE.pin} label="Head office" value={CONTACT.city} note="We serve employers across India" />
                 <div className="flex items-center gap-4 rounded-2xl bg-gradient-to-r from-green/[0.12] to-green/[0.03] p-4">
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-green text-white">
                     <Line d={LINE.clock} />
@@ -225,11 +200,11 @@ export default function ContactPage() {
             <div>
               <StepLabel n="→">After you send it</StepLabel>
               <h2 className="editorial mt-4 text-[clamp(2rem,4vw,3.2rem)] leading-[1.02] tracking-[-0.035em] text-ink" style={{ fontWeight: 700 }}>
-                What happens <span className="text-green">next.</span>
+                What happens next.
               </h2>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink/70">
-              {["Bengaluru-based team", "Reply within one business day"].map((t) => (
+              {["Bengaluru head office, serving all of India", "Reply within one business day"].map((t) => (
                 <span key={t} className="rounded-full border border-ink/10 bg-white px-3 py-1.5">
                   {t}
                 </span>
@@ -244,7 +219,7 @@ export default function ContactPage() {
               {NEXT.map((n, i) => (
                 <li key={n.title} className="flex gap-4 md:block">
                   <span
-                    className={`relative z-10 grid h-12 w-12 shrink-0 place-items-center rounded-full font-mono text-[13px] ring-4 ring-off-white ${
+                    className={`relative z-10 grid h-12 w-12 shrink-0 place-items-center rounded-full font-label text-[13px] ring-4 ring-off-white ${
                       i < 2 ? "bg-green text-white" : "border border-green/40 bg-white text-dark-green"
                     }`}
                   >

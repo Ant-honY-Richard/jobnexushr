@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { RegisterForm } from "@/components/RegisterForm";
 import { CONTACT, NO_FEE, whatsappLink } from "@/lib/site";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "Register for jobs — Job Nexus HR",
+export const metadata = pageMeta({
+  title: "Register for Jobs Across India | Job Nexus HR",
   description:
-    "Register once in 30 seconds and a recruiter will call you when a matching job opens. Free for candidates — we never charge any fee.",
-  alternates: { canonical: "/register" },
-};
+    "Register once in 30 seconds and a Job Nexus HR recruiter calls you when a matching job opens. Free for candidates: we never charge any fee.",
+  path: "/register",
+});
 
 const STEPS = [
   { title: "Register", body: "Name, phone, city and the job you want — about 30 seconds." },
@@ -37,7 +38,7 @@ export default function RegisterPage() {
           >
             Register once.
             <br />
-            <span className="text-green">We&apos;ll call you.</span>
+            We&apos;ll call you.
           </h1>
           <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-ink/75">
             Tell us the kind of work you want. When a matching role opens with one of our clients, a recruiter
@@ -66,7 +67,7 @@ export default function RegisterPage() {
           <ol className="max-w-lg space-y-3">
             {STEPS.map((s, i) => (
               <li key={s.title} className="flex gap-4">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-green/12 font-mono text-[12px] text-dark-green">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-green/12 font-label text-[13px] text-dark-green">
                   {i + 1}
                 </span>
                 <span className="pt-1">

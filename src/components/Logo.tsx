@@ -1,3 +1,7 @@
+"use client";
+
+// Client component on purpose (no hooks): the header and footer both draw the logo, and as a client
+// component its ~6 KB of path data ships once in the cached JS bundle instead of in every page's RSC payload.
 import { cn } from "@/lib/cn";
 import { JN_LOGO_VECTOR } from "@/lib/jn-logo-vector";
 

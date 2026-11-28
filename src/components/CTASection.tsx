@@ -31,7 +31,7 @@ export function CTASection({
       <div className="mx-auto px-6 lg:px-10" style={{ maxWidth: "1480px" }}>
         <div className="flex flex-col items-start justify-between gap-10 lg:flex-row lg:items-end">
           <div className="max-w-3xl">
-            <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.18em] text-green">/ Next step</p>
+            <p className="mb-4 font-label text-[13px] text-green">Next step</p>
             <h2
               className={`editorial text-[clamp(2.2rem,5vw,5rem)] leading-[0.98] tracking-[-0.04em] ${
                 dark ? "text-off-white" : "text-ink"
@@ -49,7 +49,7 @@ export function CTASection({
             <Link
               href={primaryHref}
               data-cursor="cta"
-              className={`group inline-flex items-center justify-center gap-4 border px-6 py-4 font-mono text-[11px] uppercase tracking-[0.18em] transition-all duration-500 ${
+              className={`group inline-flex items-center justify-center gap-4 border px-6 py-4 font-label text-[13px] transition-all duration-500 ${
                 dark
                   ? "border-green bg-green text-ink hover:bg-off-white hover:border-off-white"
                   : "border-ink bg-ink text-off-white hover:border-green hover:bg-green hover:text-ink"
@@ -61,7 +61,7 @@ export function CTASection({
               <Link
                 href={secondaryHref}
                 data-cursor="link"
-                className={`group inline-flex items-center justify-center gap-4 border px-6 py-4 font-mono text-[11px] uppercase tracking-[0.18em] transition-all duration-500 hover:border-green hover:text-green ${
+                className={`group inline-flex items-center justify-center gap-4 border px-6 py-4 font-label text-[13px] transition-all duration-500 hover:border-green hover:text-green ${
                   dark ? "border-off-white/30" : "border-ink/15"
                 }`}
               >

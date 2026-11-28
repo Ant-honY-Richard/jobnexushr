@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { usePresence } from "@/lib/use-presence";
 import { onConsentOpen, readConsent, writeConsent } from "@/lib/consent";
 
 /**
@@ -11,6 +11,7 @@ import { onConsentOpen, readConsent, writeConsent } from "@/lib/consent";
  */
 export function CookieBanner() {
   const [open, setOpen] = useState(false);
+  const { mounted, closing } = usePresence(open, 350);
 
   useEffect(() => {
     // Read after mount (localStorage is browser-only). Shown straight away: a delayed, fading banner
@@ -31,18 +32,14 @@ export function CookieBanner() {
   };
 
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
+    mounted && (
+        <div
           role="dialog"
           aria-modal="false"
           aria-labelledby="cookie-title"
           aria-describedby="cookie-desc"
-          initial={{ opacity: 1, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 24 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-x-3 bottom-3 z-50 rounded-3xl border border-rule bg-white p-5 shadow-[0_30px_80px_-30px_rgba(4,46,39,0.5)] sm:inset-x-auto sm:left-5 sm:bottom-5 sm:max-w-[430px] sm:p-6"
+          data-closing={closing ? "" : undefined}
+          className="jn-banner fixed inset-x-3 bottom-3 z-50 rounded-3xl border border-rule bg-white p-5 shadow-[0_30px_80px_-30px_rgba(4,46,39,0.5)] sm:inset-x-auto sm:left-5 sm:bottom-5 sm:max-w-[430px] sm:p-6"
         >
           <div className="flex items-start gap-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-green/12 text-dark-green" aria-hidden>
@@ -80,8 +77,7 @@ export function CookieBanner() {
               Accept
             </button>
           </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+        </div>
+      )
   );
 }

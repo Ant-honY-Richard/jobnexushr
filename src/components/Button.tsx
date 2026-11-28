@@ -22,10 +22,10 @@ export function Button({
   size = "md",
 }: ButtonProps) {
   const base =
-    "group inline-flex items-center justify-center gap-3 font-mono uppercase tracking-[0.18em] transition-all duration-500 will-change-transform";
+    "group inline-flex items-center justify-center gap-3 font-medium transition-all duration-500 will-change-transform";
   const sizes = {
-    md: "px-5 py-3 text-[11px]",
-    lg: "px-7 py-4 text-[12px]",
+    md: "px-5 py-3 text-[14px]",
+    lg: "px-7 py-4 text-[15px]",
   };
   const variants = {
     primary:

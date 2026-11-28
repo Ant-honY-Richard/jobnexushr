@@ -4,19 +4,17 @@ import { JobCard } from "@/components/jobs/JobCard";
 import { BrowseJobs } from "@/components/jobs/BrowseJobs";
 import { breadcrumbSchema, jobListSchema } from "@/lib/seo";
 import { NO_FEE } from "@/lib/site";
-import { facet, totalOpenings, type Job } from "@/lib/valiro";
-
-const list = (items: string[]) =>
-  items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+import { facet, listText as list, openingsIn, totalOpenings, type Job } from "@/lib/valiro";
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 /** Factual intro built from the live openings (no invented numbers). */
 export function hubIntro(jobs: Job[], scope: { role?: string; city?: string }) {
-  const n = totalOpenings(jobs);
+  // On a city page a work-from-home job open to several cities counts only that city's openings.
+  const n = scope.city ? jobs.reduce((s, j) => s + openingsIn(j, scope.city!), 0) : totalOpenings(jobs);
   const companies = facet(jobs, (j) => j.company).map((c) => c.label);
   const roles = facet(jobs, (j) => j.role).map((r) => r.label);
-  const cities = facet(jobs, (j) => j.city).map((c) => c.label);
+  const cities = [...new Set(jobs.flatMap((j) => j.cities))];
   const areas = [...new Set(jobs.map((j) => j.area).filter(Boolean) as string[])].slice(0, 8);
   const pays = jobs.filter((j) => j.salaryMin && (j.salaryUnit ?? "MONTH") === "MONTH");
   const lo = pays.length ? Math.min(...pays.map((j) => j.salaryMin!)) : 0;
@@ -40,6 +38,7 @@ export function JobHub({
   allJobs,
   crumbs,
   scope,
+  related,
 }: {
   heading: string;
   eyebrow: string;
@@ -47,6 +46,8 @@ export function JobHub({
   allJobs: Job[];
   crumbs: { name: string; path: string }[];
   scope: { role?: string; city?: string };
+  /** Crawlable links to the narrower/wider hubs ("Picker jobs in Bengaluru"). Only existing hubs. */
+  related?: { title: string; links: { href: string; label: string; n?: number }[] };
 }) {
   const intro = hubIntro(jobs, scope);
   const faqs: [string, string][] = [
@@ -61,11 +62,8 @@ export function JobHub({
         data={[
           jobListSchema(heading, jobs),
           breadcrumbSchema(crumbs),
-          {
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
-          },
+          // No FAQPage markup: these three Q&As repeat on every hub (boilerplate), see docs/seo/04 §11.
+          // No JobPosting either — that belongs only on the single-job pages.
         ]}
       />
       <section className="bg-gradient-to-b from-[#F2F8F5] to-off-white pb-10 pt-28 lg:pb-12 lg:pt-36">
@@ -105,6 +103,26 @@ export function JobHub({
             <span className="text-ink/40"> · </span>
             <Link href="/register" className="font-medium text-dark-green hover:underline">Register for future roles →</Link>
           </p>
+          {related && related.links.length > 0 && (
+            <nav aria-label={related.title} className="mt-10">
+              <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-muted">{related.title}</h2>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {related.links.map((l) => (
+                  <li key={l.href}>
+                    <Link
+                      href={l.href}
+                      className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white px-4 py-2 text-[14px] text-ink transition-colors hover:border-green hover:text-dark-green"
+                    >
+                      {l.label}
+                      {l.n !== undefined && (
+                        <span className="rounded-full bg-green/10 px-2 py-0.5 text-[12px] font-semibold text-dark-green">{l.n}</span>
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
 
           <div className="mt-14 max-w-3xl">
             <h2 className="editorial text-[clamp(1.5rem,2.4vw,2rem)] tracking-[-0.03em] text-ink">Common questions</h2>

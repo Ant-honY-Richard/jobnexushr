@@ -4,7 +4,7 @@
 > and everything added later. **Every time a feature, page, asset or service is added, add a row
 > here** (and to the Change Log in [`spec.md`](spec.md)).
 
-Last updated: 2026-11-07 (contact page redesign) · Currency: **INR (₹)**
+Last updated: 2026-11-17 (redesign + SEO programme) · Currency: **INR (₹)**
 
 ## ⚠️ Read this first — these are ESTIMATES
 
@@ -26,12 +26,12 @@ Status key: **Built** = exists in the code · **Launch** = needed to go live, no
 
 | Bucket | Estimate | Actual |
 |---|---:|---:|
-| One-time build (354.5 h × ₹1,000) — §2 | **₹3,54,500** | |
+| One-time build (457.5 h × ₹1,000) — §2 | **₹4,57,500** | |
 | Running cost to launch, per year — §3 | **₹21,600 / yr** | |
-| **Year-1 total (build + running)** | **₹3,76,100** | |
+| **Year-1 total (build + running)** | **₹4,79,100** | |
 | *Pending one-time add-ons (not included above) — §4* | *₹90,000* | |
 | *Pending recurring add-ons (not included above) — §4* | *₹4,800 / yr* | |
-| *Year-1 total if every pending item is added* | *₹4,70,900* | |
+| *Year-1 total if every pending item is added* | *₹5,73,900* | |
 
 ---
 
@@ -183,7 +183,25 @@ Rate assumption: **₹1,000/h**. `Est. ₹ = Hours × 1,000`.
 | City / role / role+city landing pages, keyword research | Built | 1.5 | 1,500 | | |
 | Sitemap, live llms.txt, GA4 apply event, QA | Built | 1 | 1,000 | | |
 
-**One-time build total: 36 + 105 + 12 + 60 + 55 + 16 + 6 + 5 + 4 + 8 + 2 + 1 + 1.5 + 2 + 2 + 1.5 + 1 + 1 + 6 + 6 + 5 + 8 + 1 + 1.5 + 8 = 354.5 h → ₹3,54,500**
+### 2.15 Redesign + SEO programme (2026-11-17 → 20) — 103 h
+| Item | Status | Hours | Est. ₹ | Actual ₹ | Notes |
+|---|---|---:|---:|---:|---|
+| Research: live-site audit, competitor gap analysis, keyword database, SEO/local/AI-search standards | Built | 10 | 10,000 | | `docs/seo/01–04`; no paid SEO tools used |
+| Strategy: master plan, page/keyword map, content calendar, 30/60/90 roadmap + KPIs | Built | 5 | 5,000 | | `docs/seo/05–07` |
+| Technical SEO: per-page meta, 404, job-page caching, hub guard, duplicate merge, schema builders, IndexNow prep | Built | 8 | 8,000 | | |
+| Foundation: content model, section kit, QuickEnquiry form, nav/footer, loader + first paint | Built | 10 | 10,000 | | |
+| Contract staffing page + 6 rebuilt service/hub pages | Built | 15 | 15,000 | | Copy written; owner to confirm claims (spec §8 X) |
+| 3 industry pages + industries hub with live openings | Built | 8 | 8,000 | | |
+| Insights hub + 6 researched articles | Built | 12 | 12,000 | | Adviser review of legal articles not included (§4) |
+| Home page redesign | Built | 8 | 8,000 | | |
+| Independent QA + fixes, spec/pricing/docs | Built | 4 | 4,000 | | |
+| Performance pass: loader rewrite, icon-loop pausing, motion → CSS, navbar split, /jobs HTML, a11y fixes | Built | 4 | 4,000 | | Mobile lab score 51–55 → 74–77 |
+| Industries menu photos (cropped from supplied artwork), other-sectors row, mobile thumbnails | Built | 1 | 1,000 | | 2026-11-18; artwork supplied by you
+| Design refresh: type/label system site-wide, home sections, live hiring board | Built | 8 | 8,000 | | 2026-11-20; spec #210–211 |
+| Pan-India repositioning: titles, H1s, copy, FAQs, schema areaServed, llms.txt | Built | 6 | 6,000 | | 2026-11-20; spec #212 |
+| SEO/GEO/AEO pass: full-site audit, hreflang, sitemap dates, entity schema, llms-full.txt, manifest, security.txt, About facts, owner plan (docs/seo/11) | Built | 4 | 4,000 | | 2026-11-20; spec #214. Business Profile, directories, reviews and links are your work, not included |
+
+**One-time build total: 36 + 105 + 12 + 60 + 55 + 16 + 6 + 5 + 4 + 8 + 2 + 1 + 1.5 + 2 + 2 + 1.5 + 1 + 1 + 6 + 6 + 5 + 8 + 1 + 1.5 + 8 + 103 = 457.5 h → ₹4,57,500**
 
 ---
 
@@ -228,6 +246,24 @@ add the actual when known.
 
 | Date | Item added / changed | Type (one-time / recurring / removal) | Est. ₹ | Actual ₹ | Change Log # in spec.md | Notes |
 |---|---|---|---:|---:|---|---|
+| 2026-11-28 | Search Console 404 alert: diagnosis + Valiro rate-limit fix | one-time | 0 | | 221 | Bug fix, about 1 h, within the §2.15 QA allowance |
+| 2026-11-21 | Paytm added to client logos | one-time | 0 | | 220 | Under 15 min; logo supplied by you |
+| 2026-11-20 | Industries menu card rebuilt in the Services cut-out style | one-time | 0 | | 219 | Under 30 min; image supplied by you |
+| 2026-11-20 | Industries menu left-card photo replaced | one-time | 0 | | 218 | Under 15 min; image supplied by you |
+| 2026-11-20 | Fix: FAQ open icon + blocked hover colours (CSS layer) | one-time | 0 | | 217 | Bug fix, under 30 min |
+| 2026-11-20 | Home industry card photos replaced | one-time | 0 | | 216 | Under 15 min; images supplied by you |
+| 2026-11-20 | Home employer / job-seeker card photos replaced | one-time | 0 | | 215 | Under 15 min; images supplied by you |
+| 2026-11-20 | SEO/GEO/AEO pass (technical, entity schema, AI files, About facts, owner plan) | one-time | 4,000 | | 214 | Added to §2.15 as +4 h |
+| 2026-11-20 | Daily 8 am Valiro job check (script + scheduled task) | one-time | 0 | | 213 | Under 30 min; runs on your computer, no running cost |
+| 2026-11-20 | Design refresh (type/labels site-wide, home, live hiring board) + pan-India repositioning | one-time | 14,000 | | 210–212 | Added to §2.15 as +14 h |
+| 2026-11-20 | Modern-web legacy scan + `toSorted()` swap in job merge | one-time | 0 | | 209 | Under 15 min; totals unchanged |
+| 2026-11-18 | Industries menu: logo-free versions of the three photos | one-time | 0 | | 208 | Under 15 min; artwork supplied by you |
+| 2026-11-18 | Industries menu: three industry photos swapped for the supplied people photos | one-time | 0 | | 207 | Under 30 min; artwork supplied by you |
+| 2026-11-18 | Industries menu: team photo card, photo industry cards, other-sectors row, mobile thumbnails (images cropped from supplied artwork) | one-time | 1,000 | | 206 | Artwork supplied by you — image cost not included |
+| 2026-11-18 | Hydration warning fix + hero image restored to live-site layout | one-time | 0 | | 204–205 | Under 30 min |
+| 2026-11-17 | Performance pass (loader, icon loops, motion → CSS, navbar split, /jobs HTML) + a11y items | one-time | 4,000 | | 198–203 | Added to §2.15 as +4 h |
+| 2026-11-17 | QA fixes + copy safety pass (licence wording, response promise, size claim) | one-time | 0 | | 196–197 | Within the §2.15 QA hours |
+| 2026-11-17 | Redesign + SEO programme: research, strategy, technical SEO, new and rebuilt pages, insights, home, QA | one-time | 80,000 | | 176–195 | See §2.15; Google Business Profile, directories and link building are owner/ongoing work, not included |
 | 2026-11-16 | Filter test + forgiving search (dmart/elasticrun/warehouse) | one-time | 0 | | 174 | Within §2.14 |
 | 2026-11-16 | Live Valiro jobs + job pages + SEO landing pages + sitemap/llms.txt | one-time | 8,000 | | 169–173 | See §2.14 |
 | 2026-11-15 | Jobs search: type-ahead suggestions + place aliases | one-time | 1,500 | | 168 | §2.13 |

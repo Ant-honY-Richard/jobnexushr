@@ -69,6 +69,12 @@ export const VISUALS = {
     alt: "A verification specialist reviewing a candidate's documents, with verified checks beside her",
     composed: { width: 809, height: 734 },
   },
+  // No photo yet: renders designed BrandArt until a photo is supplied.
+  "page-contract-staffing": { src: null, alt: "Contract workers starting a shift at a warehouse" },
+  // Industry pages — one slot each so a photo added for one page never appears on the others.
+  "page-industry-warehousing": { src: null, alt: "Pickers and loaders at work in a warehouse" },
+  "page-industry-ecommerce": { src: null, alt: "Dark-store staff packing online orders for delivery" },
+  "page-industry-retail": { src: null, alt: "Store staff helping customers on a retail shop floor" },
   "page-industries": {
     src: "/visuals/page-industries-hero.webp",
     alt: "Workers from manufacturing, IT, healthcare, logistics and food service, with industry icons",

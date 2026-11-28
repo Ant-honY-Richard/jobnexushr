@@ -22,7 +22,7 @@ export function ServiceFinder({
       <div className="mx-auto px-6 lg:px-10" style={{ maxWidth: "1480px" }}>
         <div className="grid grid-cols-1 gap-y-6 lg:grid-cols-12 lg:gap-x-8">
           <div className="lg:col-span-5">
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">/ Find the right service</p>
+            <p className="font-label text-[13px] text-muted">Find the right service</p>
             <h2 className="editorial mt-4 text-[clamp(2rem,4.2vw,3.75rem)] leading-[1] tracking-[-0.035em] text-ink">
               {title}
             </h2>
@@ -42,14 +42,14 @@ export function ServiceFinder({
                 data-cursor="cta"
                 className="group grid grid-cols-[auto_1fr_auto] items-center gap-x-4 py-5 transition-colors duration-500 hover:bg-ink/[0.025] sm:gap-x-6 lg:grid-cols-12 lg:gap-x-8 lg:py-6"
               >
-                <span className="hidden lg:col-span-1 lg:block font-mono text-[11px] tracking-[0.18em] text-muted">{s.code}</span>
+                <span className="hidden lg:col-span-1 lg:block font-label text-[13px] text-muted">{s.code}</span>
                 <IconBadge name={s.icon} size="sm" className="lg:hidden" />
                 <span className="min-w-0 lg:col-span-6">
-                  <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted lg:hidden">If you need</span>
+                  <span className="block font-label text-[12px] text-muted lg:hidden">If you need</span>
                   <span className="mt-1 block text-[16px] leading-snug text-ink lg:mt-0 lg:text-[clamp(1.15rem,1.6vw,1.45rem)] lg:tracking-[-0.02em]">
                     {s.need}
                   </span>
-                  <span className="mt-1 block font-mono text-[11px] uppercase tracking-[0.16em] text-dark-green lg:hidden">
+                  <span className="mt-1 block font-label text-[13px] text-dark-green lg:hidden">
                     {s.name}
                   </span>
                 </span>

@@ -4,11 +4,12 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { track } from "@/lib/track";
-import { COOLDOWN_MESSAGE, guardSubmission, markSubmitted } from "@/lib/form-guard";
 import { CONTACT } from "@/lib/site";
-import { deliver, sendSubmissionEmail } from "@/lib/emailjs";
+import { COOLDOWN_MESSAGE, precheckSubmission, sendEnquiry } from "@/lib/submit-enquiry";
+import { HIRING_NEEDS, needForService } from "@/lib/enquiry-options";
 import { JNIcon, type IconName } from "./icons/JNIcon";
 import { ConsentCheckbox, consentRecord } from "./ConsentCheckbox";
+import { PHONE_HINT, PHONE_PATTERN } from "@/lib/phone";
 
 type ContactFormProps = {
   action: (formData: FormData) => Promise<unknown>;
@@ -77,6 +78,8 @@ function Field({
   required,
   autoComplete,
   onInput,
+  pattern,
+  title,
 }: {
   id: string;
   name: string;
@@ -86,6 +89,9 @@ function Field({
   required?: boolean;
   autoComplete?: string;
   onInput?: () => void;
+  /** native validation (checked only when the field is filled) */
+  pattern?: string;
+  title?: string;
 }) {
   return (
     <div className="group relative">
@@ -98,6 +104,9 @@ function Field({
         type={type}
         required={required}
         autoComplete={autoComplete}
+        pattern={pattern}
+        title={title}
+        inputMode={type === "tel" ? "tel" : undefined}
         maxLength={type === "tel" ? 20 : 200}
         placeholder=" "
         onInput={onInput}
@@ -105,7 +114,7 @@ function Field({
       />
       <label
         htmlFor={id}
-        className="pointer-events-none absolute left-12 top-2 text-[11px] font-medium uppercase tracking-[0.08em] text-ink/55 transition-all duration-200 peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:text-[15px] peer-placeholder-shown:normal-case peer-placeholder-shown:tracking-normal peer-placeholder-shown:text-ink/50 peer-focus:top-2 peer-focus:translate-y-0 peer-focus:text-[11px] peer-focus:uppercase peer-focus:tracking-[0.08em] peer-focus:text-green"
+        className="pointer-events-none absolute left-12 top-2 text-[11px] font-medium uppercase tracking-[0.08em] text-ink/70 transition-all duration-200 peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:text-[15px] peer-placeholder-shown:normal-case peer-placeholder-shown:tracking-normal peer-placeholder-shown:text-ink/65 peer-focus:top-2 peer-focus:translate-y-0 peer-focus:text-[11px] peer-focus:uppercase peer-focus:tracking-[0.08em] peer-focus:text-dark-green"
       >
         {label}
       </label>
@@ -115,13 +124,12 @@ function Field({
 
 const Step = ({ n, children }: { n: string; children: React.ReactNode }) => (
   <p className="mb-3 flex items-center gap-3 text-[13px] font-semibold uppercase tracking-[0.12em] text-ink/80">
-    <span className="grid h-6 w-6 place-items-center rounded-full bg-green/12 font-mono text-[11px] text-dark-green">{n}</span>
+    <span className="grid h-6 w-6 place-items-center rounded-full bg-green/12 font-label text-[13px] text-dark-green">{n}</span>
     {children}
   </p>
 );
 
-/** Optional qualifiers shown only for employers — help us size and prioritise the requirement. */
-const HIRING_NEEDS = ["Permanent hire", "Contract staffing", "Bulk / volume hiring", "Payroll & compliance only", "Not sure yet"];
+/** Optional qualifier shown only for employers — helps us prioritise the requirement. */
 const URGENCY = ["Within a week", "In 2–4 weeks", "In 1–3 months", "Just exploring"];
 
 export function ContactForm({ action, types }: ContactFormProps) {
@@ -130,8 +138,10 @@ export function ContactForm({ action, types }: ContactFormProps) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // "/contact?type=partnership" (or employer / candidate) pre-selects the inquiry type.
+  // "/contact?service=<slug>" pre-selects "I'm hiring" and the matching hiring need.
+  const serviceNeed = needForService(sp.get("service"));
   const [kind, setKind] = useState<string>(() => {
-    const t = sp.get("type") ?? "";
+    const t = sp.get("type") ?? (serviceNeed ? "employer" : "");
     return types.some((x) => x.value === t) ? t : "";
   });
   const [message, setMessage] = useState("");
@@ -173,41 +183,36 @@ export function ContactForm({ action, types }: ContactFormProps) {
     e.preventDefault();
     setError(null);
     const formData = new FormData(e.currentTarget);
-    if (String(formData.get("website") ?? "")) {
-      setSubmitted(true); // honeypot filled → bot; pretend it worked
-      return;
-    }
-    const guard = guardSubmission(startedAt.current || Date.now());
-    if (guard === "too-fast") return setSubmitted(true); // bot-speed submit: drop silently
-    if (guard === "cooldown") return setError(COOLDOWN_MESSAGE);
+    const check = precheckSubmission(formData, startedAt.current);
+    if (check === "drop") return setSubmitted(true); // honeypot / bot-speed submit: pretend it worked
+    if (check === "cooldown") return setError(COOLDOWN_MESSAGE);
     const v = (k: string) => String(formData.get(k) ?? "");
     setPending(true);
     try {
-      await deliver(
-        () =>
-          sendSubmissionEmail({
-            formType: "website enquiry",
-            name: v("name"),
-            replyTo: v("email"),
-            fields: {
-              "Inquiry type": v("subject"),
-              Name: v("name"),
-              Email: v("email"),
-              Phone: v("phone"),
-              Company: v("company"),
-              "Hiring need": v("hiringNeed"),
-              "Needed by": v("urgency"),
-              Message: v("message"),
-              Consent: consentRecord(),
-            },
-          }),
+      await sendEnquiry(
+        {
+          formType: "website enquiry",
+          name: v("name"),
+          replyTo: v("email"),
+          fields: {
+            "Inquiry type": v("subject"),
+            Name: v("name"),
+            Email: v("email"),
+            Phone: v("phone"),
+            Company: v("company"),
+            "Hiring need": v("hiringNeed"),
+            "Needed by": v("urgency"),
+            Message: v("message"),
+            Consent: consentRecord(),
+          },
+        },
         () => action(formData)
       );
       setSubmitted(true);
-      markSubmitted();
       const formName = kind === "employer" ? "employer_form" : "contact_form";
-      track(`${formName}_submit`, { inquiry_type: kind || "unknown" });
-      track("generate_lead", { form: formName, inquiry_type: kind || "unknown" });
+      const service = sp.get("service") ?? "";
+      track(`${formName}_submit`, { inquiry_type: kind || "unknown", ...(service && serviceNeed ? { service } : {}) });
+      track("generate_lead", { form: formName, inquiry_type: kind || "unknown", ...(service && serviceNeed ? { service } : {}) });
     } catch (err) {
       console.error(err);
       setError("Something went wrong. Please try again.");
@@ -241,7 +246,7 @@ export function ContactForm({ action, types }: ContactFormProps) {
       <div className="mb-7" aria-live="polite">
         <div className="mb-2 flex items-center justify-between text-[12px] font-medium text-ink/60">
           <span>{done === 4 ? "Ready to send" : "A few quick details"}</span>
-          <span className="font-mono text-dark-green">{done}/4</span>
+          <span className="font-label text-dark-green">{done}/4</span>
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-ink/[0.06]">
           <div className="h-full rounded-full bg-gradient-to-r from-green to-dark-green transition-[width] duration-500" style={{ width: `${pct}%` }} />
@@ -303,21 +308,21 @@ export function ContactForm({ action, types }: ContactFormProps) {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field id="contact-name" name="name" required autoComplete="name" icon={ICONS.user} label={<>Your name <span className="text-green">*</span></>} />
           <Field id="contact-email" name="email" type="email" required autoComplete="email" icon={ICONS.mail} label={<>Email <span className="text-green">*</span></>} />
-          <Field id="contact-phone" name="phone" type="tel" autoComplete="tel" icon={ICONS.phone} label="Phone (optional)" />
+          <Field id="contact-phone" name="phone" type="tel" autoComplete="tel" icon={ICONS.phone} label="Phone (optional)" pattern={PHONE_PATTERN} title={`Phone number: ${PHONE_HINT}`} />
           <Field id="contact-company" name="company" autoComplete="organization" icon={ICONS.building} label={`${meta.company} (optional)`} />
         </div>
         {kind === "employer" && (
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {[
-              { id: "contact-need", name: "hiringNeed", label: "Hiring need (optional)", options: HIRING_NEEDS },
-              { id: "contact-urgency", name: "urgency", label: "Needed by (optional)", options: URGENCY },
+              { id: "contact-need", name: "hiringNeed", label: "Hiring need (optional)", options: HIRING_NEEDS, initial: serviceNeed ?? "" },
+              { id: "contact-urgency", name: "urgency", label: "Needed by (optional)", options: URGENCY, initial: "" },
             ].map((f) => (
               <div key={f.id} className="relative">
                 <label htmlFor={f.id} className="sr-only">{f.label}</label>
                 <select
                   id={f.id}
                   name={f.name}
-                  defaultValue=""
+                  defaultValue={f.initial}
                   className="block w-full cursor-pointer appearance-none rounded-2xl border border-ink/12 bg-white px-4 py-4 pr-10 text-[16px] text-ink outline-none transition-[border-color,box-shadow] duration-300 focus:border-green focus:shadow-[0_0_0_4px_rgba(14,149,106,0.12)] md:text-[15px]"
                 >
                   <option value="">{f.label}</option>
@@ -352,21 +357,24 @@ export function ContactForm({ action, types }: ContactFormProps) {
             placeholder={kind ? meta.placeholder : "Choose an option above, or just start typing."}
             className="block w-full resize-none rounded-t-2xl bg-transparent px-4 pt-4 text-[16px] leading-relaxed text-ink outline-none placeholder:text-ink/45 md:text-[15px]"
           />
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/[0.06] px-3 py-2.5">
-            <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 border-t border-ink/[0.06] px-3">
+            <div className="flex flex-wrap gap-x-1.5">
               <span className="self-center pr-1 text-[12px] text-muted">Add:</span>
               {meta.prompts.map((p) => (
                 <button
                   key={p}
                   type="button"
                   onClick={() => addPrompt(p)}
-                  className="rounded-full border border-green/30 bg-green/[0.06] px-2.5 py-1 text-[12px] font-medium text-dark-green transition-colors hover:border-green hover:bg-green hover:text-white"
+                  className="group inline-flex min-h-11 items-center"
                 >
-                  + {p}
+                  {/* 44 px tall touch target; the visible pill is unchanged */}
+                  <span className="rounded-full border border-green/30 bg-green/[0.06] px-2.5 py-1 text-[12px] font-medium text-dark-green transition-colors group-hover:border-green group-hover:bg-green group-hover:text-white">
+                    + {p}
+                  </span>
                 </button>
               ))}
             </div>
-            <span className="font-mono text-[11px] text-ink/40">{message.length}/5000</span>
+            <span className="font-label text-[13px] text-ink/40">{message.length}/5000</span>
           </div>
         </div>
       </div>

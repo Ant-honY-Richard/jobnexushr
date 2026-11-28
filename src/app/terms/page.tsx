@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
 import { CONTACT, LEGAL_NAME } from "@/lib/site";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "Terms of Use — Job Nexus HR",
+export const metadata = pageMeta({
+  title: "Terms of Use | Job Nexus HR",
   description:
-    "Terms for using the Job Nexus HR website: no fees for job seekers, no guarantee of employment, acceptable use, intellectual property, liability and Indian governing law.",
-  alternates: { canonical: "/terms" },
-};
+    "Terms for using the Job Nexus HR website: no fees for job seekers, no guarantee of employment, acceptable use, liability and Indian governing law.",
+  path: "/terms",
+});
 
 const a = "text-dark-green underline underline-offset-4";
 
@@ -15,13 +16,13 @@ export default function TermsPage() {
   return (
     <LegalPage
       current="/terms"
-      index="/ Terms"
+      index="Terms"
       label="Terms of Use"
       title={
         <>
           Terms
           <br />
-          <span className="text-green">of use.</span>
+          of use.
         </>
       }
       intro={

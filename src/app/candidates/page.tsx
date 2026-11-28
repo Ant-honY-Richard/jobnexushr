@@ -1,12 +1,13 @@
 import { PageHero } from "@/components/PageHero";
 import { CTASection } from "@/components/CTASection";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "Find Jobs in Bangalore & Across India | Job Nexus HR",
+export const metadata = pageMeta({
+  title: "For Job Seekers: Find Work Across India | Job Nexus HR",
   description:
-    "Looking for work? Job Nexus HR matches you to genuine roles with real employers. A recruiter who calls you back, honest role details and support after you join.",
-  alternates: { canonical: "/candidates" },
-};
+    "Looking for work? Job Nexus HR matches you to genuine roles with real employers, a recruiter who calls back, honest job details and help after you join.",
+  path: "/candidates",
+});
 
 const WHAT_WE_DO = [
   {
@@ -60,7 +61,7 @@ export default function CandidatesPage() {
   return (
     <>
       <PageHero
-        index="/ For Candidates"
+        index="For Candidates"
         label="For candidates"
         title={
           <>
@@ -68,7 +69,7 @@ export default function CandidatesPage() {
             <br />
             with someone
             <br />
-            <span className="text-green">on your side.</span>
+            on your side.
           </>
         }
         description="Register once, talk to a real recruiter and get honest advice on what fits you. We never charge candidates any fee."
@@ -83,7 +84,7 @@ export default function CandidatesPage() {
               <h2 className="editorial text-[clamp(1.7rem,3vw,2.5rem)] leading-[1.02] tracking-[-0.03em] text-ink">
                 Find a role.
               </h2>
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+              <p className="font-label text-[12px] text-muted">
                 Leave any field empty to see everything
               </p>
             </div>
@@ -93,7 +94,7 @@ export default function CandidatesPage() {
               className="grid grid-cols-1 md:grid-cols-2 gap-6"
             >
               <div>
-                <label htmlFor="cand-q" className="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-2">
+                <label htmlFor="cand-q" className="block font-label text-[12px] text-muted mb-2">
                   Job title
                 </label>
                 <input
@@ -104,7 +105,7 @@ export default function CandidatesPage() {
                 />
               </div>
               <div>
-                <label htmlFor="cand-location" className="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-2">
+                <label htmlFor="cand-location" className="block font-label text-[12px] text-muted mb-2">
                   Location
                 </label>
                 <input
@@ -118,7 +119,7 @@ export default function CandidatesPage() {
                 <button
                   type="submit"
                   data-cursor="cta"
-                  className="group inline-flex w-full items-center justify-center gap-4 sm:w-auto bg-ink text-off-white border border-ink hover:bg-green hover:text-ink hover:border-green px-6 py-4 font-mono text-[11px] uppercase tracking-[0.18em] transition-all duration-500"
+                  className="group inline-flex w-full items-center justify-center gap-4 sm:w-auto bg-ink text-off-white border border-ink hover:bg-green hover:text-ink hover:border-green px-6 py-4 text-[15px] font-medium transition-all duration-500"
                 >
                   Search roles <span className="btn-arrow">→</span>
                 </button>
@@ -131,16 +132,16 @@ export default function CandidatesPage() {
       {/* After you apply */}
       <section className="bg-forest py-14 text-off-white lg:py-24">
         <div className="mx-auto px-6 lg:px-10" style={{ maxWidth: "1480px" }}>
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-off-white/50">/ After you apply</p>
+          <p className="font-label text-[13px] text-off-white/50">After you apply</p>
           <h2 className="editorial mt-4 max-w-3xl text-[clamp(2rem,4.2vw,3.75rem)] leading-[1] tracking-[-0.035em] text-off-white">
             What happens next —
             <br />
-            <span className="text-green">no guessing.</span>
+            no guessing.
           </h2>
           <ol className="mt-10 grid grid-cols-1 gap-px bg-off-white/15 md:grid-cols-3 lg:mt-14">
             {AFTER.map((a, i) => (
               <li key={a.name} className="bg-forest p-6 lg:p-8">
-                <span className="grid h-9 w-9 place-items-center rounded-full border border-green font-mono text-[11px] text-green">
+                <span className="grid h-9 w-9 place-items-center rounded-full border border-green font-label text-[13px] text-green">
                   {i + 1}
                 </span>
                 <h3 className="editorial mt-6 text-[1.6rem] leading-tight tracking-[-0.03em]">{a.name}</h3>
@@ -156,13 +157,13 @@ export default function CandidatesPage() {
         <div className="mx-auto px-6 lg:px-10" style={{ maxWidth: "1480px" }}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-10 gap-x-8">
             <div className="lg:col-span-5">
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted mb-4">
-                / What we do for candidates
+              <p className="font-label text-[13px] text-muted mb-4">
+                What we do for candidates
               </p>
               <h2 className="editorial text-[clamp(2rem,4.5vw,4rem)] leading-[1] tracking-[-0.035em] text-ink">
                 Six things that
                 <br />
-                <span className="text-green">actually help.</span>
+                actually help.
               </h2>
               <p className="mt-6 text-[15px] leading-relaxed text-muted max-w-md">
                 No auto-replies. The person handling your application is a real
@@ -175,7 +176,7 @@ export default function CandidatesPage() {
                   key={w.code}
                   className="bg-off-white p-6"
                 >
-                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-green">
+                  <span className="font-label text-[12px] text-green">
                     {w.code}
                   </span>
                   <h3 className="editorial text-xl text-ink mt-3 mb-2 tracking-[-0.025em]">

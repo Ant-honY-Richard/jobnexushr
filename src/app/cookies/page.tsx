@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
 import { CookieSettingsButton } from "@/components/CookieSettingsButton";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "Cookie Policy — Job Nexus HR",
+export const metadata = pageMeta({
+  title: "Cookie Policy | Job Nexus HR",
   description:
     "The cookies and browser storage the Job Nexus HR website uses, what each one does, how long it lasts, and how to accept, reject or change your choice.",
-  alternates: { canonical: "/cookies" },
-};
+  path: "/cookies",
+});
 
 const a = "text-dark-green underline underline-offset-4";
 
@@ -21,13 +22,13 @@ export default function CookiesPage() {
   return (
     <LegalPage
       current="/cookies"
-      index="/ Cookies"
+      index="Cookies"
       label="Cookies"
       title={
         <>
           Cookies
           <br />
-          <span className="text-green">on this site.</span>
+          on this site.
         </>
       }
       intro={
@@ -55,7 +56,7 @@ export default function CookiesPage() {
                   <tbody>
                     {ROWS.map((r) => (
                       <tr key={r.name} className="border-b border-rule align-top text-ink/80">
-                        <td className="px-1 py-2 font-mono text-[13px]">{r.name}</td>
+                        <td className="px-1 py-2 font-label text-[13px]">{r.name}</td>
                         <td className="px-1 py-2">{r.who}</td>
                         <td className="px-1 py-2">{r.why}</td>
                         <td className="px-1 py-2">{r.how}</td>

@@ -1,119 +1,147 @@
-import { PageHero } from "@/components/PageHero";
-import { CTASection } from "@/components/CTASection";
-import { IconBadge } from "@/components/icons/JNIcon";
-import { SERVICES } from "@/lib/services";
 import Link from "next/link";
+import { PageHero } from "@/components/PageHero";
+import { ServiceFinder } from "@/components/ServiceFinder";
+import { JsonLd } from "@/components/JsonLd";
+import { IconBadge, JNIcon } from "@/components/icons/JNIcon";
+import { Eyebrow, FactsStrip, FaqList, Lead, QuickEnquiry, RelatedLinks, SectionTitle, Shell } from "@/components/sections";
+import { SERVICES } from "@/lib/services";
+import { industryBySlug } from "@/lib/industries";
+import { breadcrumbSchema, pageMeta, webPageSchema } from "@/lib/seo";
+import { HUB_FAQ_HEADING, HUB_FAQS, HUB_H1_TEXT, HUB_INDUSTRIES, HUB_INTRO, HUB_META, HUB_SERVICES } from "@/content/services/staffing-hub";
 
-export const metadata = {
-  title: "Staffing Services in Bangalore | Recruitment, Volume Staffing, Payroll & BGV | Job Nexus HR",
-  description:
-    "Permanent recruitment, volume staffing, managed payroll, statutory compliance, background verification and workforce management — one account manager handles it all.",
-  alternates: { canonical: "/staffing" },
-};
+/**
+ * Services hub. Owns the "manpower consultancy / agency / supply" vocabulary (keyword map §3).
+ * Order: hero → facts → which service fits (ServiceFinder) → the six services → industries → FAQs →
+ * further reading → enquiry.
+ */
+export const metadata = pageMeta(HUB_META);
 
 export default function StaffingPage() {
   return (
     <>
+      <JsonLd
+        data={[
+          webPageSchema({ name: HUB_H1_TEXT, description: HUB_META.description, path: HUB_META.path, type: "CollectionPage" }),
+          breadcrumbSchema([
+            { name: "Home", path: "" },
+            { name: "Services", path: "/staffing" },
+          ]),
+        ]}
+      />
       <PageHero
-        index="/ Services"
-        label="Our services"
+        index="Services"
+        label="Manpower consultancy"
+        crumbs={[{ label: "Services" }]}
         title={
           <>
-            Six services.
-            <br />
-            <span className="text-green">One account manager.</span>
+            Manpower consultancy in India, one account manager.
           </>
         }
-        description="Hire one specialist or staff a whole site. Every service is run by the same account manager, so nothing gets lost between teams."
-        visual={{ asset: "page-staffing", icon: "recruit", label: "Staffing" }}
+        description={HUB_INTRO}
+        visual={{ asset: "page-staffing", icon: "recruit", label: "Services" }}
+        cta={{ href: "#enquiry", label: "Tell us what you need" }}
+      />
+      <FactsStrip className="pt-2 lg:pt-4" />
+
+      <ServiceFinder
+        title={
+          <>
+            Which service fits your situation?
+          </>
+        }
+        intro="Pick the line closest to what you need right now. Services can be combined later without changing who you deal with."
       />
 
-      {/* Service index — one full-width row per service; the whole row is the link */}
-      <section className="bg-off-white py-14 lg:py-24">
-        <div className="mx-auto px-6 lg:px-10" style={{ maxWidth: "1480px" }}>
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">/ Six services</p>
-            <nav aria-label="Jump to service" className="no-scrollbar -mx-6 flex gap-2 overflow-x-auto px-6 lg:mx-0 lg:px-0">
-              {SERVICES.map((s) => (
-                <a
-                  key={s.slug}
-                  href={`#${s.slug}`}
-                  className="shrink-0 border border-rule px-3 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/70 transition-colors hover:border-green hover:text-green"
-                >
-                  {s.code} {s.name}
-                </a>
-              ))}
-            </nav>
+      {/* The six services — summary, who employs the people, descriptive link */}
+      <Shell tone="tint" id="services" labelledBy="services-title">
+        <div className="grid grid-cols-1 gap-y-6 lg:grid-cols-12 lg:gap-x-8">
+          <div className="lg:col-span-7">
+            <Eyebrow>Six services</Eyebrow>
+            <SectionTitle id="services-title">
+              Manpower supply, and everything around it.
+            </SectionTitle>
           </div>
-
-          <ol className="mt-8 border-t border-ink">
-            {SERVICES.map((s) => (
-              <li key={s.slug} id={s.slug} className="scroll-mt-24 border-b border-rule">
-                <Link
-                  href={s.href}
-                  data-cursor="cta"
-                  className="group grid grid-cols-1 gap-y-5 py-8 transition-colors duration-500 hover:bg-ink/[0.02] lg:grid-cols-12 lg:gap-x-8 lg:py-12"
-                >
-                  <div className="flex items-start gap-4 lg:col-span-5">
-                    <IconBadge name={s.icon} size="md" className="shrink-0" />
-                    <div>
-                      <span className="font-mono text-[11px] tracking-[0.18em] text-muted">{s.code}</span>
-                      <h2 className="editorial mt-1 text-[clamp(1.7rem,3.2vw,2.8rem)] leading-[1.02] tracking-[-0.035em] text-ink transition-colors duration-500 group-hover:text-green">
-                        {s.name}
-                      </h2>
-                      <p className="mt-3 text-[15px] leading-snug text-ink/80">{s.head}</p>
-                    </div>
+          <Lead className="lg:col-span-4 lg:col-start-9 lg:self-end">
+            Each service answers a different question. The label under each one says whose payroll the people are on.
+          </Lead>
+        </div>
+        <ol className="mt-10 border-t border-ink lg:mt-14">
+          {SERVICES.map((s) => {
+            const h = HUB_SERVICES[s.slug];
+            if (!h) return null;
+            return (
+              <li key={s.slug} id={s.slug} className="grid scroll-mt-24 grid-cols-1 gap-y-4 border-b border-rule py-8 lg:grid-cols-12 lg:gap-x-8 lg:py-10">
+                <div className="flex items-start gap-4 lg:col-span-4">
+                  <IconBadge name={s.icon} size="md" className="shrink-0" />
+                  <div>
+                    <span className="font-label text-[13px] text-muted">{s.code}</span>
+                    <h3 className="editorial mt-1 text-[clamp(1.6rem,2.8vw,2.4rem)] leading-[1.02] tracking-[-0.035em] text-ink">{s.name}</h3>
                   </div>
-                  <p className="text-[14px] leading-relaxed text-muted lg:col-span-3 lg:pt-7">{s.body}</p>
-                  <ul className="flex flex-wrap gap-2 lg:col-span-3 lg:flex-col lg:gap-0 lg:pt-6">
-                    {s.detail.map((d) => (
-                      <li
-                        key={d}
-                        className="border border-rule px-2.5 py-1.5 text-[12px] text-ink/75 lg:border-0 lg:border-b lg:px-0 lg:py-2 lg:text-[13px]"
-                      >
-                        {d}
-                      </li>
-                    ))}
-                  </ul>
-                  <span className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-dark-green lg:col-span-1 lg:items-start lg:justify-end lg:pt-7">
-                    <span className="lg:sr-only">View service</span>
-                    <span aria-hidden className="btn-arrow text-[18px]">→</span>
+                </div>
+                <div className="lg:col-span-5">
+                  <p className="text-[15px] leading-relaxed text-ink/80">{h.summary}</p>
+                  <p className="mt-3 font-label text-[12px] text-muted">
+                    Employer of the people: <span className="text-dark-green">{h.whoEmploys}</span>
+                  </p>
+                </div>
+                <div className="lg:col-span-3 lg:justify-self-end">
+                  <Link
+                    href={s.href}
+                    className="group inline-flex min-h-11 items-center gap-3 border border-ink/15 bg-white px-4 py-3 text-[14px] font-medium text-ink transition-colors hover:border-green hover:text-green"
+                  >
+                    {h.link}
+                    <span aria-hidden className="btn-arrow text-green">→</span>
+                  </Link>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </Shell>
+
+      {/* Industries */}
+      <Shell id="industries" labelledBy="industries-title">
+        <div className="grid grid-cols-1 gap-y-6 lg:grid-cols-12 lg:gap-x-8">
+          <div className="lg:col-span-6">
+            <Eyebrow>Industries</Eyebrow>
+            <SectionTitle id="industries-title">
+              Where we supply people.
+            </SectionTitle>
+          </div>
+          <Lead className="lg:col-span-5 lg:col-start-8 lg:self-end">
+            Most of our work is shift-based and frontline. We also hire for manufacturing, facilities and office roles; ask us about yours.
+          </Lead>
+        </div>
+        <ul className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3 lg:mt-14">
+          {HUB_INDUSTRIES.map((i) => {
+            const ind = industryBySlug(i.slug);
+            if (!ind) return null;
+            return (
+              <li key={i.slug}>
+                <Link href={ind.href} className="group flex h-full flex-col justify-between gap-6 border border-rule bg-white p-6 transition-colors hover:border-green lg:p-8">
+                  <span>
+                    <span className="grid h-10 w-10 place-items-center rounded-full bg-green/10 text-dark-green">
+                      <JNIcon name={ind.icon} className="h-5 w-5" />
+                    </span>
+                    <span className="editorial mt-5 block text-[1.5rem] leading-[1.08] tracking-[-0.025em] text-ink">{ind.name}</span>
+                    <span className="mt-2 block text-[15px] leading-relaxed text-muted">{i.body}</span>
+                  </span>
+                  <span className="font-label text-[13px] text-dark-green">
+                    {ind.name} staffing <span className="btn-arrow inline-block">→</span>
                   </span>
                 </Link>
               </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+            );
+          })}
+        </ul>
+      </Shell>
 
-      {/* Statement band — deliberately simple */}
-      <section className="border-t border-rule bg-off-white py-14 lg:py-24">
-        <div className="mx-auto grid grid-cols-1 gap-y-8 px-6 lg:grid-cols-12 lg:gap-x-8 lg:px-10" style={{ maxWidth: "1480px" }}>
-          <h2 className="editorial text-[clamp(2.2rem,6vw,5.5rem)] leading-[0.95] tracking-[-0.045em] text-ink lg:col-span-8">
-            Combine what you need.
-            <br />
-            <span className="text-green">Keep one contact.</span>
-          </h2>
-          <div className="lg:col-span-4 lg:self-end">
-            <p className="text-[15px] leading-relaxed text-muted">
-              Recruitment with payroll, volume staffing with workforce management — services work together.
-              As your needs grow, your account manager stays the same.
-            </p>
-            <Link
-              href="/employers"
-              className="group mt-6 inline-flex items-center gap-3 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-dark-green link-underline"
-            >
-              How we work with employers <span className="btn-arrow">→</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <CTASection
-        title="Not sure which service fits?"
-        subtitle="Describe what you need in your own words. We'll recommend the right mix — and tell you honestly if something isn't a fit."
-        primaryLabel="Tell us what you need"
+      <FaqList heading={HUB_FAQ_HEADING} items={HUB_FAQS} />
+      <RelatedLinks
+        heading="Guides for employers"
+        articles={["contract-staffing-vs-third-party-payroll-vs-permanent-hiring", "questions-to-ask-staffing-agency", "pf-esi-responsibility-contract-staff"]}
       />
+      <QuickEnquiry page="/staffing" />
     </>
   );
 }

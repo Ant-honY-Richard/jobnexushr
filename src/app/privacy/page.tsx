@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
 import { CONTACT, LEGAL, LEGAL_NAME } from "@/lib/site";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "Privacy Policy — Job Nexus HR",
+export const metadata = pageMeta({
+  title: "Privacy Policy | Job Nexus HR",
   description:
-    "How Job Nexus HR collects, uses, shares and protects personal data, how long we keep it, your rights under India's DPDP Act, and how to reach our Grievance Officer.",
-  alternates: { canonical: "/privacy" },
-};
+    "How Job Nexus HR collects, uses, shares and protects personal data, how long we keep it, your DPDP Act rights and how to reach our Grievance Officer.",
+  path: "/privacy",
+});
 
 const a = "text-dark-green underline underline-offset-4";
 const G = LEGAL.grievanceOfficer;
@@ -16,13 +17,13 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       current="/privacy"
-      index="/ Privacy"
+      index="Privacy"
       label="Privacy"
       title={
         <>
           Privacy
           <br />
-          <span className="text-green">policy.</span>
+          policy.
         </>
       }
       intro={

@@ -1,6 +1,11 @@
 import type { IconName } from "@/components/icons/JNIcon";
 
-/** Single source for the six services: used by /staffing, the service finder, related-service links. */
+/**
+ * Single source for the six services: used by /staffing, the navbar mega panel, the footer, the
+ * service finder, home Services, related-service links, QuickEnquiry and the Organization JSON-LD.
+ * Background verification is NOT a service (owner decision 2026-11-17): it is a step inside hiring,
+ * and /staffing/bgv permanently redirects to /staffing.
+ */
 export type Service = {
   code: string;
   slug: string;
@@ -19,31 +24,31 @@ export type Service = {
 export const SERVICES: Service[] = [
   {
     code: "01",
-    slug: "permanent-recruitment",
-    short: "Specialist and mid-level hiring",
-    href: "/staffing/permanent-recruitment",
-    name: "Permanent Recruitment",
-    icon: "recruit",
-    head: "Hiring that doesn't start over every time.",
-    body: "Specialist and mid-level hiring, managed from brief to onboarding by one account manager.",
-    need: "A few specialist or mid-level hires, done properly",
+    slug: "contract-staffing",
+    short: "Our payroll, your site",
+    href: "/staffing/contract-staffing",
+    name: "Contract Staffing",
+    icon: "deploy",
+    head: "People at your site. On our payroll.",
+    body: "Contract, temporary and seasonal workers who work at your site while Job Nexus HR employs them, pays them and handles PF, ESI and PT.",
+    need: "People for a fixed period or a peak, without adding them to your payroll",
     detail: [
-      "One account manager",
-      "Brief and role calibration",
-      "Search through our network and the open market",
-      "Screening and a shortlist with reasons",
-      "Offer and onboarding support",
+      "Workers employed on our payroll",
+      "Salaries, PF, ESI and PT paid by us",
+      "Temporary and seasonal cover",
+      "Attendance and replacements handled",
+      "One account manager throughout",
     ],
   },
   {
     code: "02",
     slug: "volume-staffing",
-    short: "Many people, quickly",
+    short: "Bulk hiring, quickly",
     href: "/staffing/volume-staffing",
     name: "Volume Staffing",
     icon: "volume",
     head: "Scale up without losing control.",
-    body: "High-volume hiring that moves fast without losing track of who is where.",
+    body: "Bulk hiring for sites, shifts and waves that moves fast without losing track of who is where.",
     need: "Many people, quickly — across shifts, sites or waves",
     detail: [
       "Clear intake for volume roles",
@@ -55,14 +60,32 @@ export const SERVICES: Service[] = [
   },
   {
     code: "03",
+    slug: "permanent-recruitment",
+    short: "Specialist and mid-level hiring",
+    href: "/staffing/permanent-recruitment",
+    name: "Permanent Recruitment",
+    icon: "recruit",
+    head: "Hiring that doesn't start over every time.",
+    body: "Specialist and mid-level hiring, managed from brief to onboarding by one account manager — with verification as a step before the offer.",
+    need: "A few specialist or mid-level hires, done properly",
+    detail: [
+      "One account manager",
+      "Brief and role calibration",
+      "Search through our network and the open market",
+      "Screening, verification and a shortlist with reasons",
+      "Offer and onboarding support",
+    ],
+  },
+  {
+    code: "04",
     slug: "payroll",
-    short: "Your people, our payroll",
+    short: "Payroll, PF and ESI each month",
     href: "/payroll",
     name: "Managed Payroll",
     icon: "payroll",
     head: "Your people. Our payroll.",
-    body: "Your workforce on our payroll — we calculate and pay salaries and statutory contributions (PF, ESI, PT) every month. Day-to-day attendance and replacements are Workforce Management.",
-    need: "Workers employed on a partner's payroll, not yours",
+    body: "Salaries and statutory contributions (PF, ESI, PT) calculated and paid every month, with exits settled. Day-to-day attendance and replacements are Workforce Management.",
+    need: "Monthly payroll, PF and ESI handled for your workforce",
     detail: [
       "Worker payroll administration",
       "PF, ESI, professional tax",
@@ -72,7 +95,7 @@ export const SERVICES: Service[] = [
     ],
   },
   {
-    code: "04",
+    code: "05",
     slug: "compliance",
     short: "PF, ESI and labour paperwork",
     href: "/staffing/compliance",
@@ -87,24 +110,6 @@ export const SERVICES: Service[] = [
       "Contract and policy support",
       "Audit-ready records",
       "Liaison with statutory authorities",
-    ],
-  },
-  {
-    code: "05",
-    slug: "bgv",
-    short: "Know who you're hiring",
-    href: "/staffing/bgv",
-    name: "Background Verification",
-    icon: "verify",
-    head: "Know who you're hiring.",
-    body: "Education, employment, address and reference checks, run through a clear process and reported back to you.",
-    need: "People checked before they join",
-    detail: [
-      "Education verification",
-      "Employment verification",
-      "Address verification",
-      "Reference checks",
-      "Status tracking and reporting",
     ],
   },
   {

@@ -38,18 +38,18 @@ export function LegalPage({
         <div className="mx-auto grid grid-cols-1 gap-y-10 px-6 lg:grid-cols-12 lg:gap-x-8 lg:px-10" style={{ maxWidth: "1480px" }}>
           <aside className="lg:col-span-3">
             <div className="lg:sticky lg:top-28">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">On this page</p>
+              <p className="font-label text-[12px] text-muted">On this page</p>
               <ol className="mt-4 border-t border-rule">
                 {sections.map((s, i) => (
                   <li key={s.id} className="border-b border-rule">
                     <a href={`#${s.id}`} className="flex gap-3 py-3 text-[14px] text-ink/80 transition-colors hover:text-green">
-                      <span className="font-mono text-[11px] tracking-[0.18em] text-muted">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="font-label text-[13px] text-muted">{String(i + 1).padStart(2, "0")}</span>
                       {s.title}
                     </a>
                   </li>
                 ))}
               </ol>
-              <p className="mt-8 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Related</p>
+              <p className="mt-8 font-label text-[12px] text-muted">Related</p>
               <ul className="mt-3 space-y-1">
                 {siblings
                   .filter((p) => p.href !== current)
@@ -65,11 +65,11 @@ export function LegalPage({
           </aside>
 
           <article className="lg:col-span-8 lg:col-start-5">
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">Last updated: {LEGAL.policyDate}</p>
+            <p className="font-label text-[13px] text-muted">Last updated: {LEGAL.policyDate}</p>
             <div className="prose-jn mt-4 max-w-[68ch] text-[17px]">{intro}</div>
             {sections.map((s, i) => (
               <section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`} className="mt-12 scroll-mt-28 border-t border-rule pt-8 lg:mt-14">
-                <p className="font-mono text-[11px] tracking-[0.18em] text-dark-green">{String(i + 1).padStart(2, "0")}</p>
+                <p className="font-label text-[13px] text-dark-green">{String(i + 1).padStart(2, "0")}</p>
                 <h2 id={`${s.id}-h`} className="editorial mt-2 text-[clamp(1.6rem,2.6vw,2.2rem)] leading-tight tracking-[-0.03em] text-ink">
                   {s.title}
                 </h2>

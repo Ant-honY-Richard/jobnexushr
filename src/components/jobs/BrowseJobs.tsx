@@ -1,33 +1,26 @@
 import Link from "next/link";
-import { facet, type Job } from "@/lib/valiro";
+import { cityHubs, roleCityHubs, roleHubs, type Job } from "@/lib/valiro";
 
 /** Pluralised role for headings: "Picker" → "Picker", used as "Picker Jobs". */
 export const rolePlural = (role: string) => `${role} Jobs`;
 
 /**
  * "Browse by city / role" links — the landing pages Google and AI search can rank for
- * "{role} jobs in {city}" queries. Built from live openings, so there are no empty pages.
+ * "{role} jobs in {city}" queries. Built from the same hub rules as the pages themselves
+ * (lib/valiro.ts cityHubs/roleHubs/roleCityHubs), so every link is a live page and every live
+ * hub is linked from /jobs (click depth 2 from the home page).
  */
 export function BrowseJobs({ jobs, title = "Browse jobs" }: { jobs: Job[]; title?: string }) {
-  const cities = facet(jobs, (j) => j.city);
-  const roles = facet(jobs, (j) => j.role);
-  const combos = facet(jobs, (j) => `${j.role}|${j.city}`)
-    .filter((c) => c.jobs >= 2)
-    .slice(0, 12)
-    .map((c) => {
-      const [role, city] = c.label.split("|");
-      return { ...c, role, city };
-    });
-  const slug = (s: string) => s.toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const cities = cityHubs(jobs);
+  const roles = roleHubs(jobs);
+  const combos = roleCityHubs(jobs);
 
   const Chip = ({ href, label, n }: { href: string; label: string; n: number }) => (
     <li>
-      <Link
-        href={href}
-        className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white px-4 py-2 text-[14px] text-ink transition-colors hover:border-green hover:text-dark-green"
-      >
+      {/* .jb-chip in globals.css (repeated dozens of times on /jobs) */}
+      <Link href={href} className="jb-chip">
         {label}
-        <span className="rounded-full bg-green/10 px-2 py-0.5 text-[12px] font-semibold text-dark-green">{n}</span>
+        <span>{n}</span>
       </Link>
     </li>
   );
@@ -40,7 +33,7 @@ export function BrowseJobs({ jobs, title = "Browse jobs" }: { jobs: Job[]; title
           <h3 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-muted">By city</h3>
           <ul className="mt-3 flex flex-wrap gap-2">
             {cities.map((c) => (
-              <Chip key={c.label} href={`/jobs/in/${slug(c.label)}`} label={`Jobs in ${c.label}`} n={c.openings} />
+              <Chip key={c.path} href={c.path} label={`Jobs in ${c.label}`} n={c.openings} />
             ))}
           </ul>
         </div>
@@ -48,18 +41,20 @@ export function BrowseJobs({ jobs, title = "Browse jobs" }: { jobs: Job[]; title
           <h3 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-muted">By role</h3>
           <ul className="mt-3 flex flex-wrap gap-2">
             {roles.map((r) => (
-              <Chip key={r.label} href={`/jobs/role/${slug(r.label)}`} label={rolePlural(r.label)} n={r.openings} />
+              <Chip key={r.path} href={r.path} label={rolePlural(r.label)} n={r.openings} />
             ))}
           </ul>
         </div>
-        <div>
-          <h3 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-muted">Popular searches</h3>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {combos.map((c) => (
-              <Chip key={c.label} href={`/jobs/role/${slug(c.role)}/${slug(c.city)}`} label={`${c.role} jobs in ${c.city}`} n={c.openings} />
-            ))}
-          </ul>
-        </div>
+        {combos.length > 0 && (
+          <div>
+            <h3 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-muted">Popular searches</h3>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {combos.map((c) => (
+                <Chip key={c.path} href={c.path} label={`${c.role} jobs in ${c.city}`} n={c.openings} />
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </nav>
   );

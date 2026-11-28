@@ -3,6 +3,8 @@ import Image from "next/image";
 import { Logo } from "./Logo";
 import { CONTACT, LEGAL as LEGAL_INFO, LEGAL_NAME, NO_FEE } from "@/lib/site";
 import { CookieSettingsButton } from "./CookieSettingsButton";
+import { SERVICES as ALL_SERVICES } from "@/lib/services";
+import { INDUSTRY_PAGES } from "@/lib/industries";
 
 const QUICK = [
   { label: "Home", href: "/" },
@@ -11,20 +13,15 @@ const QUICK = [
   { label: "Industries", href: "/industries" },
   { label: "Employers", href: "/employers" },
   { label: "Candidates", href: "/candidates" },
+  { label: "Insights", href: "/insights" },
   { label: "Open roles", href: "/jobs" },
   { label: "Register for jobs", href: "/register" },
   { label: "Partner with us", href: "/contact?type=partnership" },
   { label: "Contact", href: "/contact" },
 ];
 
-const SERVICES = [
-  { label: "Permanent Recruitment", href: "/staffing/permanent-recruitment" },
-  { label: "Volume Staffing", href: "/staffing/volume-staffing" },
-  { label: "Managed Payroll", href: "/payroll" },
-  { label: "Statutory Compliance", href: "/staffing/compliance" },
-  { label: "Background Verification", href: "/staffing/bgv" },
-  { label: "Workforce Management", href: "/workforce-management" },
-];
+const SERVICES = ALL_SERVICES.map((s) => ({ label: s.name, href: s.href }));
+const INDUSTRIES = [...INDUSTRY_PAGES.map((i) => ({ label: `${i.name} staffing`, href: i.href })), { label: "All industries", href: "/industries" }];
 
 const LEGAL = [
   { label: "Privacy Policy", href: "/privacy" },
@@ -111,7 +108,7 @@ export function Footer() {
               <p className="editorial whitespace-nowrap text-[clamp(1.6rem,6.4vw,2.4rem)] leading-[1.02] tracking-[-0.03em] text-white lg:text-[clamp(1.6rem,2.1vw,2.4rem)]" style={{ fontWeight: 600 }}>
                 Better Talent.
                 <br />
-                <span className="text-green">Brighter Futures.</span>
+                Brighter Futures.
               </p>
             </div>
             <p className="mt-7 max-w-md text-[15px] leading-relaxed text-white/70">
@@ -134,10 +131,10 @@ export function Footer() {
           {/* Quick links */}
           <nav aria-label="Footer" className="lg:border-l lg:border-white/10 lg:px-8 xl:px-10">
             <Heading>Quick links</Heading>
-            <ul className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 md:grid-cols-1">
+            <ul className="mt-6 grid grid-cols-2 gap-x-6 gap-y-1 md:grid-cols-1">
               {QUICK.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="group inline-flex items-center gap-2 py-0.5 text-[15px] text-white/80 transition-colors hover:text-green">
+                  <Link href={l.href} className="group inline-flex min-h-11 items-center gap-2 text-[15px] text-white/80 transition-colors hover:text-green lg:min-h-9">
                     {l.label}
                     <Chevron />
                   </Link>
@@ -146,20 +143,31 @@ export function Footer() {
             </ul>
           </nav>
 
-          {/* Services */}
-          <div className="lg:border-l lg:border-white/10 lg:px-8 xl:px-10">
+          {/* Services + industries */}
+          <nav aria-label="Services and industries" className="lg:border-l lg:border-white/10 lg:px-8 xl:px-10">
             <Heading>Our services</Heading>
-            <ul className="mt-6 space-y-3">
+            <ul className="mt-6 space-y-1">
               {SERVICES.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="group inline-flex items-center gap-2 py-0.5 text-[15px] text-white/80 transition-colors hover:text-green">
+                  <Link href={l.href} className="group inline-flex min-h-11 items-center gap-2 text-[15px] text-white/80 transition-colors hover:text-green lg:min-h-9">
                     {l.label}
                     <Chevron />
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+            <p className="mt-8 font-label text-[13px] text-white/50">Industries</p>
+            <ul className="mt-3 space-y-1">
+              {INDUSTRIES.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="group inline-flex min-h-11 items-center gap-2 text-[15px] text-white/80 transition-colors hover:text-green lg:min-h-9">
+                    {l.label}
+                    <Chevron />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
           {/* Contact */}
           <div className="md:col-span-2 lg:col-span-1 lg:border-l lg:border-white/10 lg:pl-8 xl:pl-10">
@@ -168,7 +176,7 @@ export function Footer() {
               {[
                 { icon: ICON.mail, label: CONTACT.email, href: `mailto:${CONTACT.email}` },
                 { icon: ICON.phone, label: CONTACT.phone, href: `tel:${CONTACT.tel}` },
-                { icon: ICON.pin, label: CONTACT.city },
+                { icon: ICON.pin, label: CONTACT.serviceArea },
               ].map((c) => {
                 const inner = (
                   <>
@@ -204,7 +212,7 @@ export function Footer() {
             </div>
             <span className="h-10 w-px bg-white/20" aria-hidden />
             <p className="whitespace-nowrap text-[15px] font-medium text-white sm:text-[17px]">
-              Better Talent. <span className="text-green">Brighter Futures.</span>
+              Better Talent. Brighter Futures.
             </p>
           </div>
           {/* Phones: four pills in a 2×2 grid. From sm: inline links with thin dividers. */}

@@ -3,35 +3,54 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { JobCard, ExternalIcon } from "@/components/jobs/JobCard";
-import { breadcrumbSchema, jobPostingSchema } from "@/lib/seo";
+import { NOT_FOUND_META, breadcrumbSchema, fitDescription, fitTitle, jobPostingSchema, pageMeta } from "@/lib/seo";
 import { CONTACT, NO_FEE, whatsappLink } from "@/lib/site";
-import { getJobBySlug, getJobs, placeLabel, postedAgo, salaryText } from "@/lib/valiro";
+import { cityHubs, getJobBySlug, getJobs, listText, placeLabel, postedAgo, salaryText, type Job } from "@/lib/valiro";
 
+// ISR: every current job is prerendered at build and refreshed every 30 minutes. New jobs render on
+// first request (dynamicParams), old/merged slugs 308 to the current URL, expired/unknown slugs 404.
 export const revalidate = 1800;
+
+export async function generateStaticParams() {
+  const jobs = await getJobs();
+  return jobs.map((j) => ({ slug: j.slug }));
+}
 
 type Params = { params: Promise<{ slug: string }> };
 
-const jobPhrase = (j: { role: string; remote: boolean; area: string | null; city: string }) =>
-  j.remote ? `Work From Home ${j.role} Job (${j.city})` : `${j.role} Job in ${j.area ? `${j.area}, ` : ""}${j.city}`;
+/** "{Role} Job in {Area}, {City} – {Company}", dropping parts until it fits 60 characters. */
+function jobTitle(j: Job) {
+  const own = j.company === "Job Nexus HR";
+  const withCompany = (p: string) => (own ? p : `${p} – ${j.company}`);
+  if (j.remote) return fitTitle([`${j.title} | Job Nexus HR`, withCompany(j.title), j.title]);
+  const full = j.title; // "{Role} Job in {Area}, {City}"
+  const short = `${j.role} Job in ${j.city}`;
+  return fitTitle([`${withCompany(full)} | Job Nexus HR`, withCompany(full), withCompany(short), full, short]);
+}
+
+function jobDescription(j: Job) {
+  const salary = salaryText(j);
+  const n = `${j.openings} ${j.role} ${j.openings === 1 ? "opening" : "openings"}`;
+  const where = j.remote
+    ? j.cities.length > 3
+      ? `(work from home, open to ${j.cities.length} cities)`
+      : `(work from home, ${listText(j.cities)})`
+    : `in ${placeLabel(j)}`;
+  return fitDescription([
+    `${j.company} has ${n} ${where}${salary ? `, ${salary}` : ""}.`,
+    `${j.employmentType}${j.education ? `, ${j.education}` : ""}.`,
+    "Apply in a minute and our HR team calls you.",
+    "No fee for candidates.",
+    "Salary, shift and location details inside.",
+    "Hiring through Job Nexus HR.",
+  ]);
+}
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const job = await getJobBySlug(slug);
-  if (!job) return { title: "Job not found | Job Nexus HR", robots: { index: false } };
-  const salary = salaryText(job);
-  const pay = salary ? salary.replace(" / month", "/month") : `${job.openings} openings`;
-  return {
-    // Keyword-led: role + place + employer + pay — how people search on Google.
-    title: `${jobPhrase(job)} – ${job.company} | ${pay}`,
-    description: `${job.company} is hiring ${job.openings > 1 ? `${job.openings} ` : ""}${job.role}${job.openings > 1 ? "s" : ""} in ${placeLabel(job)}${salary ? `, ${salary}` : ""}. ${job.employmentType}${job.education ? `, ${job.education}` : ""}. Apply in a minute — our HR team calls you. No fee for candidates.`,
-    alternates: { canonical: `/jobs/${job.slug}` },
-    openGraph: {
-      title: `${jobPhrase(job)} – ${job.company}`,
-      description: job.summary,
-      url: `/jobs/${job.slug}`,
-      type: "website",
-    },
-  };
+  if (!job || job.slug !== slug) return NOT_FOUND_META; // 404 / 308 responses carry no indexable metadata
+  return pageMeta({ title: jobTitle(job), description: jobDescription(job), path: `/jobs/${job.slug}` });
 }
 
 export default async function JobPage({ params }: Params) {
@@ -47,10 +66,12 @@ export default async function JobPage({ params }: Params) {
     .slice(0, 4);
   const salary = salaryText(job);
   const citySlug = job.citySlug;
+  // Link the city hub only when it exists (remote-only cities have none).
+  const cityHub = cityHubs(all).find((h) => h.slug === citySlug && !(job.remote && job.cities.length > 1));
 
   const facts: [string, string][] = [
     ["Company", job.company],
-    ["Location", placeLabel(job)],
+    ["Location", job.remote && job.cities.length > 1 ? `Work from home · ${listText(job.cities)}` : placeLabel(job)],
     ...(salary ? ([["Salary", salary]] as [string, string][]) : []),
     ["Openings", String(job.openings)],
     ["Job type", job.employmentType],
@@ -69,7 +90,7 @@ export default async function JobPage({ params }: Params) {
           breadcrumbSchema([
             { name: "Home", path: "/" },
             { name: "Jobs", path: "/jobs" },
-            { name: `Jobs in ${job.city}`, path: `/jobs/in/${citySlug}` },
+            cityHub ? { name: `Jobs in ${job.city}`, path: cityHub.path } : { name: `${job.role} Jobs`, path: `/jobs/role/${job.roleSlug}` },
             { name: job.title, path: `/jobs/${job.slug}` },
           ]),
         ]}
@@ -81,8 +102,12 @@ export default async function JobPage({ params }: Params) {
             <ol className="flex flex-wrap items-center gap-1.5">
               <li><Link href="/jobs" className="hover:text-dark-green">Jobs</Link></li>
               <li aria-hidden>›</li>
-              <li><Link href={`/jobs/in/${citySlug}`} className="hover:text-dark-green">Jobs in {job.city}</Link></li>
-              <li aria-hidden>›</li>
+              {cityHub && (
+                <>
+                  <li><Link href={cityHub.path} className="hover:text-dark-green">Jobs in {job.city}</Link></li>
+                  <li aria-hidden>›</li>
+                </>
+              )}
               <li><Link href={`/jobs/role/${job.roleSlug}`} className="hover:text-dark-green">{job.role} jobs</Link></li>
             </ol>
           </nav>
@@ -102,6 +127,11 @@ export default async function JobPage({ params }: Params) {
               </>
             )}
           </p>
+          {job.remote && job.cities.length > 1 && (
+            <p className="mt-2 text-[15px] text-ink/70">
+              Work from home · open to candidates in {listText(job.cities)}
+            </p>
+          )}
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
             <a
               href={job.applyUrl}
@@ -150,7 +180,7 @@ export default async function JobPage({ params }: Params) {
                 ["Interview & join", "We help you prepare, share joining details, and stay reachable after you start."],
               ].map(([t, b], i) => (
                 <li key={t} className="flex gap-4">
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-green/12 font-mono text-[12px] text-dark-green">{i + 1}</span>
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-green/12 font-label text-[13px] text-dark-green">{i + 1}</span>
                   <span>
                     <strong className="block text-ink">{t}</strong>
                     {b}
@@ -205,7 +235,9 @@ export default async function JobPage({ params }: Params) {
             </ul>
             <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[14px]">
               <Link href={`/jobs/role/${job.roleSlug}`} className="font-medium text-dark-green hover:underline">All {job.role} jobs →</Link>
-              <Link href={`/jobs/in/${citySlug}`} className="font-medium text-dark-green hover:underline">All jobs in {job.city} →</Link>
+              {cityHub && (
+                <Link href={cityHub.path} className="font-medium text-dark-green hover:underline">All jobs in {job.city} →</Link>
+              )}
               <Link href="/jobs" className="font-medium text-dark-green hover:underline">All open jobs →</Link>
             </p>
           </div>
